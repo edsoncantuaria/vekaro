@@ -9,7 +9,7 @@ Taller mecánico en Krevta: clientes, vehículos con foto y patente, órdenes de
 ## Funcionalidades
 
 - Clientes y vehículos (foto, patente antigua o Mercosur, kilometraje) con historial completo de cada vehículo.
-- Orden de servicio con mano de obra y piezas del stock, descuento, mecánico, box y plazo prometido.
+- Orden de servicio con mano de obra y piezas del stock, descuento, mecánico, box y plazo prometido. El inspector de la orden abre en pestañas (resumen y orden) y destaca el próximo paso.
 - Presupuesto por enlace firmado (7 días); el cliente aprueba o rechaza sin crear cuenta, y la respuesta queda registrada con nombre y hora.
 - Inicio del servicio con descuento automático de la pieza en el stock; cancelar la devuelve. El stock nunca queda negativo.
 - Agenda de boxes y mecánicos con detección de conflicto.

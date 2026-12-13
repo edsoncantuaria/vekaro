@@ -30,7 +30,6 @@ export function OrderForm({
 }) {
   return (
     <div>
-      <h3>{t(locale, "inspector")}</h3>
       <div className="form-grid">
         <Field label={t(locale, "mechanic")}>
           <Select

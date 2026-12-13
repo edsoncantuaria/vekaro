@@ -9,16 +9,23 @@ test("fluxo completo da oficina: cadastro, ordem, aprovação por link, estoque,
     page.getByRole("heading", { name: /Ordem aberta/ }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Abrir oficina" }).first().click();
-  await page.getByLabel("Nome").fill("Edson Exemplo");
+  await page.getByLabel("Nome", { exact: true }).fill("Edson Exemplo");
   await page.getByLabel("Nome da oficina").fill("Oficina Exemplo E2E");
   await page.getByLabel("E-mail").fill("e2e@exemplo.com.br");
   await page.getByLabel("Senha").fill("senha-forte-1");
   await page.getByRole("button", { name: "Abrir oficina" }).last().click();
   await expect(page.getByRole("heading", { name: "Ordens" })).toBeVisible();
+  await expect(page.getByText("Nenhuma ordem aqui ainda.")).toBeVisible();
+  await expect(
+    page.locator(".empty-state").getByRole("button", { name: "Nova ordem" }),
+  ).toBeVisible();
 
   // Cliente
   await page.getByRole("button", { name: "Clientes" }).click();
-  await page.getByRole("button", { name: "Novo cliente" }).click();
+  await page
+    .locator(".main-head")
+    .getByRole("button", { name: "Novo cliente" })
+    .click();
   await page.getByLabel("Nome", { exact: true }).fill("Marina Duarte");
   await page.getByLabel("Telefone/WhatsApp").fill("21999990000");
   await page.getByLabel("E-mail").fill("marina@exemplo.com.br");
@@ -27,7 +34,10 @@ test("fluxo completo da oficina: cadastro, ordem, aprovação por link, estoque,
 
   // Veículo
   await page.getByRole("button", { name: "Veículos" }).click();
-  await page.getByRole("button", { name: "Novo veículo" }).click();
+  await page
+    .locator(".main-head")
+    .getByRole("button", { name: "Novo veículo" })
+    .click();
   await page.getByLabel("Placa").fill("BRA2E19");
   await page.getByLabel("Marca").fill("Fiat");
   await page.getByLabel("Modelo").fill("Toro Volcano");
@@ -37,7 +47,10 @@ test("fluxo completo da oficina: cadastro, ordem, aprovação por link, estoque,
 
   // Peça
   await page.getByRole("button", { name: "Estoque" }).click();
-  await page.getByRole("button", { name: "Nova peça" }).click();
+  await page
+    .locator(".main-head")
+    .getByRole("button", { name: "Nova peça" })
+    .click();
   await page
     .getByLabel("Nome", { exact: true })
     .fill("Pastilha de freio dianteira");
@@ -50,35 +63,79 @@ test("fluxo completo da oficina: cadastro, ordem, aprovação por link, estoque,
 
   // Equipe e box
   await page.getByRole("button", { name: "Equipe e boxes" }).click();
-  await page.getByRole("button", { name: "Novo mecânico" }).click();
+  await page
+    .locator(".main-head")
+    .getByRole("button", { name: "Novo mecânico" })
+    .click();
   await page.getByLabel("Nome", { exact: true }).fill("Carlos Mecânico");
   await page.getByLabel("Especialidade").fill("Freios");
   await page.getByRole("button", { name: "Salvar", exact: true }).click();
   await expect(page.getByText("Carlos Mecânico")).toBeVisible();
-  await page.getByRole("button", { name: "Novo box" }).click();
+  await page
+    .locator(".main-head")
+    .getByRole("button", { name: "Novo box" })
+    .click();
   await page.getByLabel("Nome", { exact: true }).fill("Box 1");
   await page.getByRole("button", { name: "Salvar", exact: true }).click();
   await expect(page.getByText("Box 1")).toBeVisible();
 
   // Ordem
   await page.getByRole("button", { name: "Ordens" }).click();
-  await page.getByRole("button", { name: "Nova ordem" }).click();
+  await page
+    .locator(".main-head")
+    .getByRole("button", { name: "Nova ordem" })
+    .click();
   await page
     .getByLabel("Queixa do cliente")
     .fill("Freio fazendo barulho ao parar");
   await page.getByRole("button", { name: "Nova ordem" }).last().click();
-  await expect(page.getByText("Inspetor da ordem")).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Resumo" })).toBeVisible();
 
-  await page.getByRole("button", { name: "Adicionar mão de obra" }).click();
+  await page.getByRole("button", { name: "Adicionar item" }).click();
+  await page.getByRole("menuitem", { name: "Adicionar mão de obra" }).click();
   await page.getByLabel("Descrição").fill("Troca das pastilhas e sangria");
   await page.getByLabel("Preço unitário (R$)").fill("240,00");
-  await page.getByRole("button", { name: "Adicionar item" }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Adicionar item" })
+    .click();
   await expect(page.getByText("Troca das pastilhas e sangria")).toBeVisible();
 
-  await page.getByRole("button", { name: "Adicionar peça do estoque" }).click();
-  await page.getByLabel("Qtd.").fill("2");
   await page.getByRole("button", { name: "Adicionar item" }).click();
+  await page
+    .getByRole("menuitem", { name: "Adicionar peça do estoque" })
+    .click();
+  await page.getByLabel("Qtd.").fill("2");
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Adicionar item" })
+    .click();
   await expect(page.getByText("R$ 578,00").first()).toBeVisible();
+
+  // Aba Ordem: detalhes e salvamento
+  await page.getByRole("tab", { name: "Ordem" }).click();
+  await page
+    .getByLabel("Diagnóstico")
+    .fill("Pastilhas desgastadas; sistema sangrado.");
+  await page.getByRole("button", { name: "Salvar ordem" }).click();
+  await page.getByRole("tab", { name: "Resumo" }).click();
+
+  // Adicionar e remover item pelo menu "…" da linha
+  await page.getByRole("button", { name: "Adicionar item" }).click();
+  await page.getByRole("menuitem", { name: "Adicionar mão de obra" }).click();
+  await page.getByLabel("Descrição").fill("Lavagem técnica");
+  await page.getByLabel("Preço unitário (R$)").fill("50,00");
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Adicionar item" })
+    .click();
+  await expect(page.getByText("Lavagem técnica")).toBeVisible();
+  await page
+    .locator(".item-row", { hasText: "Lavagem técnica" })
+    .getByRole("button", { name: "Mais ações" })
+    .click();
+  await page.getByRole("menuitem", { name: "Remover item" }).click();
+  await expect(page.getByText("Lavagem técnica")).toBeHidden();
 
   // Orçamento por link público
   await page

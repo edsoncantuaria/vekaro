@@ -124,6 +124,85 @@ export function Select({
   );
 }
 
+export interface MenuItem {
+  label: string;
+  danger?: boolean;
+  onSelect: () => void;
+}
+/** Menu "…" próprio: ações secundárias fora do caminho principal. */
+export function Menu({
+  ariaLabel,
+  items,
+  triggerLabel,
+}: {
+  ariaLabel: string;
+  items: MenuItem[];
+  triggerLabel?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const close = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node))
+        setOpen(false);
+    };
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
+  }, []);
+  if (items.length === 0) return null;
+  return (
+    <div className="menu" ref={ref}>
+      {triggerLabel ? (
+        <button
+          type="button"
+          className="btn small"
+          aria-haspopup="menu"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        >
+          {triggerLabel}
+          <span aria-hidden="true" className="chev">
+            ▾
+          </span>
+        </button>
+      ) : (
+        <button
+          type="button"
+          className="icon-btn"
+          aria-label={ariaLabel}
+          aria-haspopup="menu"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        >
+          <span aria-hidden="true">…</span>
+        </button>
+      )}
+      {open && (
+        <div
+          className="select-menu menu-right"
+          role="menu"
+          aria-label={ariaLabel}
+        >
+          {items.map((item) => (
+            <button
+              type="button"
+              key={item.label}
+              role="menuitem"
+              className={item.danger ? "sel-opt danger" : "sel-opt"}
+              onClick={() => {
+                setOpen(false);
+                item.onSelect();
+              }}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function Modal({
   title,
   onClose,

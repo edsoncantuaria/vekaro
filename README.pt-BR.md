@@ -9,7 +9,7 @@ Oficina mecânica na Krevta: clientes, veículos com foto e placa, ordens de ser
 ## Funcionalidades
 
 - Clientes e veículos (foto, placa antiga ou Mercosul, quilometragem) com histórico completo de cada veículo.
-- Ordem de serviço com mão de obra e peças do estoque, desconto, mecânico, box e prazo prometido.
+- Ordem de serviço com mão de obra e peças do estoque, desconto, mecânico, box e prazo prometido. O inspetor da ordem abre em abas (resumo e ordem) e destaca a próxima ação.
 - Orçamento por link assinado (7 dias); o cliente aprova ou recusa sem criar conta, e a resposta fica registrada com nome e hora.
 - Início do serviço com baixa automática da peça no estoque; cancelar devolve. O estoque nunca fica negativo.
 - Agenda de boxes e mecânicos com detecção de conflito.

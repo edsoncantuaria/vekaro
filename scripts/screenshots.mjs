@@ -352,7 +352,7 @@ try {
       await login(page);
       if (width >= 1100) {
         await page.getByText("BRA-2E19").first().click();
-        await page.getByText("Inspetor da ordem").waitFor();
+        await page.locator(".inspector").waitFor();
       }
     });
   }

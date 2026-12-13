@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, dateFmt, del, plateFmt, post, type Locale } from "./api";
 import { t } from "./i18n";
-import { DateTimeField, Field, Modal, Select } from "./components";
+import { DateTimeField, Field, Menu, Modal, Select } from "./components";
 import { useList, type Bay, type Mechanic, type Vehicle } from "./shop-shared";
 
 interface Appointment {
@@ -46,7 +46,16 @@ export function AgendaPanel({ locale }: { locale: Locale }) {
       </div>
       {error && <div className="error-box">{error}</div>}
       {rows.length === 0 ? (
-        <div className="panel empty-state">{t(locale, "empty")}</div>
+        <div className="panel empty-state">
+          <p>{t(locale, "empty")}</p>
+          <button
+            type="button"
+            className="btn primary"
+            onClick={() => setCreating(true)}
+          >
+            {t(locale, "newAppointment")}
+          </button>
+        </div>
       ) : (
         [...byDay.entries()].map(([day, items]) => (
           <div className="agenda-day" key={day}>
@@ -85,17 +94,19 @@ export function AgendaPanel({ locale }: { locale: Locale }) {
                       <td>{a.bayName ?? "—"}</td>
                       <td>{a.mechanicName ?? "—"}</td>
                       <td className="num">
-                        <button
-                          type="button"
-                          className="btn small ghost danger"
-                          onClick={() =>
-                            void del(`/api/appointments/${a.id}`).then(() =>
-                              load(),
-                            )
-                          }
-                        >
-                          {t(locale, "cancelAppointment")}
-                        </button>
+                        <Menu
+                          ariaLabel={t(locale, "moreActions")}
+                          items={[
+                            {
+                              label: t(locale, "cancelAppointment"),
+                              danger: true,
+                              onSelect: () =>
+                                void del(`/api/appointments/${a.id}`).then(() =>
+                                  load(),
+                                ),
+                            },
+                          ]}
+                        />
                       </td>
                     </tr>
                   ))}
