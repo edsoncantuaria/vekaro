@@ -9,7 +9,7 @@ Auto repair shop in Krevta: customers, vehicles with photo and plate, work order
 ## Features
 
 - Register customers and vehicles (photo, plate in old or Mercosur format, mileage) and see each vehicle's full history.
-- Open a work order, add labor and parts from stock, set discount, mechanic, bay and promised time.
+- Open a work order, add labor and parts from stock, set discount, mechanic, bay and promised time. The order inspector opens in tabs (summary and order) and highlights the next action.
 - Send the quote as a signed link (7 days); the customer approves or declines without an account, and the decision is recorded with name and time.
 - Start the job and parts leave stock automatically; cancelling returns them. Stock never goes negative.
 - Schedule bays and mechanics with conflict detection.
