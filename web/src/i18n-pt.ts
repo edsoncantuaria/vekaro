@@ -1,12 +1,33 @@
 export const pt = {
-  tagline:
-    "Ordem de serviço, orçamento aprovado pelo cliente e estoque de peças na mesma mesa.",
-  heroTitle:
-    "Ordem aberta, orçamento enviado e aprovação do cliente pelo link.",
+  tagline: "Pátio da oficina · cada carro pela placa",
+  heroTitle: "Ordem aberta, placa no box, recibo no fim.",
   heroBody:
-    "Na Krevta, cliente e veículo com foto e placa, ordem com mão de obra e peças, orçamento para aprovação, baixa no estoque quando o serviço começa e cobrança com recibo no fim.",
+    "Da entrada do veículo ao recibo: orçamento por link, baixa no estoque e cobrança 1–12x no mesmo fluxo.",
+  heroTipLabel: "Detalhes do fluxo",
+  heroTipBody:
+    "Na Krevta, cliente e veículo entram com foto e placa, o orçamento segue por link assinado sem exigir conta do cliente, o início do serviço baixa peças do estoque e a cobrança aceita pagamento parcial com recibo imprimível.",
   start: "Abrir oficina",
   enter: "Entrar na oficina",
+  yardHeading: "Planta do pátio",
+  yardHint: "Clique em um box ou troque a placa para acompanhar a ordem.",
+  yardPrev: "Box anterior",
+  yardNext: "Próximo box",
+  yardDemoBadge: "Demonstração · dados fictícios",
+  yardVehiclesLabel: "Placas no pátio (fictícias)",
+  boxWord: "Box",
+  box1Title: "Entrada e check-in",
+  box1Short: "Placa, foto, km e queixa registrados na abertura.",
+  box1Detail: "Ordem aberta com histórico do veículo e prazo prometido.",
+  box2Title: "Orçamento por link",
+  box2Short: "Cliente vê itens e aprova ou recusa sem criar conta.",
+  box2Detail: "Link assinado válido por 7 dias com registro de nome e hora.",
+  box3Title: "Execução e peças",
+  box3Short: "Início do serviço baixa o estoque e reserva box e mecânico.",
+  box3Detail: "Sem estoque negativo; cancelar devolve a peça automaticamente.",
+  box4Title: "Entrega e cobrança",
+  box4Short: "Cobrança 1–12x parcial ou total e recibo na entrega.",
+  box4Detail: "Pix, cartão, dinheiro ou checkout com webhook assinado.",
+  plansLead: "Capacidade do pátio conforme o volume mensal de ordens.",
   how: "Como funciona a Krevta",
   step1t: "Receber o veículo",
   step1b:

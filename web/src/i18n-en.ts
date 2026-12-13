@@ -3,12 +3,37 @@ import { pt } from "./i18n-pt";
 
 export const en: Record<Key, string> = {
   ...pt,
-  tagline: "Work orders, customer-approved quotes and parts stock on one desk.",
-  heroTitle: "Order opened, quote sent, customer approval by link.",
+  tagline: "Shop floor · every car by its plate",
+  heroTitle: "Order opened, plate in the bay, receipt at handover.",
   heroBody:
-    "In Krevta: customer and vehicle with photo and plate, order with labor and parts, quote for approval, stock deduction when work starts and charging with a receipt at the end.",
+    "From vehicle check-in to receipt: signed quote link, automatic stock deduction and 1–12x charging in one flow.",
+  heroTipLabel: "Workflow details",
+  heroTipBody:
+    "In Krevta, customers and vehicles are registered with photo and plate, quotes go out via signed link with no customer login, starting the job deducts parts from stock, and charging supports partial payments with a printable receipt.",
   start: "Open shop",
   enter: "Enter shop",
+  yardHeading: "Shop floor plan",
+  yardHint: "Click any bay or switch plates to follow the work order.",
+  yardPrev: "Previous bay",
+  yardNext: "Next bay",
+  yardDemoBadge: "Demo · fictional data",
+  yardVehiclesLabel: "Plates on the floor (fictional)",
+  boxWord: "Bay",
+  box1Title: "Check-in & intake",
+  box1Short: "Plate, photo, mileage and complaint logged on arrival.",
+  box1Detail: "Order opened with full vehicle history and promised time.",
+  box2Title: "Quote by link",
+  box2Short:
+    "Customer reviews items and approves or declines without an account.",
+  box2Detail: "Signed 7-day link recording customer name and timestamp.",
+  box3Title: "Execution & parts",
+  box3Short: "Starting the job deducts parts and holds bay and mechanic.",
+  box3Detail:
+    "Stock never goes negative; cancelling returns parts automatically.",
+  box4Title: "Handover & billing",
+  box4Short: "Full or partial 1–12x billing and printable receipt.",
+  box4Detail: "Cash, card, Pix or signed-webhook checkout at handover.",
+  plansLead: "Floor capacity scaled to monthly work-order volume.",
   how: "How Krevta works",
   step1t: "Receive the vehicle",
   step1b:

@@ -3,14 +3,36 @@ import { en } from "./i18n-en";
 
 export const es: Record<Key, string> = {
   ...en,
-  tagline:
-    "Órdenes de servicio, presupuesto aprobado por el cliente y stock de piezas en la misma mesa.",
-  heroTitle:
-    "Orden abierta, presupuesto enviado y aprobación del cliente por el enlace.",
+  tagline: "Patio del taller · cada auto por su patente",
+  heroTitle: "Orden abierta, patente en el box, recibo al final.",
   heroBody:
-    "En Krevta: cliente y vehículo con foto y patente, orden con mano de obra y piezas, presupuesto para aprobación, descuento de stock cuando empieza el servicio y cobro con recibo al final.",
+    "Del ingreso del vehículo al recibo: presupuesto por enlace, descuento de stock y cobro en 1–12 cuotas.",
+  heroTipLabel: "Detalles del flujo",
+  heroTipBody:
+    "En Krevta, clientes y vehículos se registran con foto y patente, el presupuesto se envía por enlace firmado sin crear cuenta, iniciar el servicio descuenta piezas del stock y el cobro acepta pagos parciales con recibo imprimible.",
   start: "Abrir taller",
   enter: "Entrar al taller",
+  yardHeading: "Planta del patio",
+  yardHint: "Haga clic en un box o cambie la patente para seguir la orden.",
+  yardPrev: "Box anterior",
+  yardNext: "Siguiente box",
+  yardDemoBadge: "Demostración · datos ficticios",
+  yardVehiclesLabel: "Patentes en el patio (ficticias)",
+  boxWord: "Box",
+  box1Title: "Ingreso y check-in",
+  box1Short: "Patente, foto, kilometraje y queja registrados al llegar.",
+  box1Detail: "Orden abierta con historial del vehículo y plazo prometido.",
+  box2Title: "Presupuesto por enlace",
+  box2Short: "El cliente ve ítems y aprueba o rechaza sin crear cuenta.",
+  box2Detail: "Enlace firmado de 7 días con registro de nombre y hora.",
+  box3Title: "Ejecución y piezas",
+  box3Short: "Iniciar el servicio descuenta stock y reserva box y mecánico.",
+  box3Detail:
+    "Sin stock negativo; cancelar devuelve las piezas automáticamente.",
+  box4Title: "Entrega y cobro",
+  box4Short: "Cobro total o parcial en 1–12 cuotas y recibo al entregar.",
+  box4Detail: "Efectivo, tarjeta, Pix o checkout con webhook firmado.",
+  plansLead: "Capacidad del patio según el volumen mensual de órdenes.",
   how: "Cómo funciona Krevta",
   step1t: "Recibir el vehículo",
   step1b:
