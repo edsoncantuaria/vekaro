@@ -2,7 +2,8 @@
 
 Oficina mecânica na Krevta: clientes, veículos com foto e placa, ordens de serviço com mão de obra e peças, orçamento que o cliente aprova por link público assinado, estoque de peças com baixa automática, agenda de boxes e mecânicos, cobrança de 1 a 12x (pagamento parcial aceito) e recibo.
 
-![Landing da Krevta](capturas/landing-1440.png)
+![Planta do pátio na landing da Krevta](capturas/landing-1440.png)
+![Landing da Krevta no celular](capturas/landing-390.png)
 ![Ordens com o inspetor da ordem](capturas/ordens-1440.png)
 ![Ordens no celular](capturas/ordens-390.png)
 

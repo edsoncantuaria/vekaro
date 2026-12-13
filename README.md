@@ -2,7 +2,8 @@
 
 Auto repair shop in Krevta: customers, vehicles with photo and plate, work orders with labor and parts, quotes the customer approves through a signed public link, parts stock with automatic deduction, bay and mechanic scheduling, charging in 1–12 installments (partial amounts allowed) and receipts.
 
-![Krevta landing](capturas/landing-1440.png)
+![Krevta shop floor landing](capturas/landing-1440.png)
+![Krevta mobile landing](capturas/landing-390.png)
 ![Orders with the order inspector](capturas/ordens-1440.png)
 ![Orders on mobile](capturas/ordens-390.png)
 

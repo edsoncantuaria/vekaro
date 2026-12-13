@@ -2,7 +2,8 @@
 
 Taller mecánico en Krevta: clientes, vehículos con foto y patente, órdenes de servicio con mano de obra y piezas, presupuesto que el cliente aprueba por un enlace público firmado, stock de piezas con descuento automático, agenda de boxes y mecánicos, cobro de 1 a 12 cuotas (pago parcial aceptado) y recibo.
 
-![Landing de Krevta](capturas/landing-1440.png)
+![Planta del patio en la landing de Krevta](capturas/landing-1440.png)
+![Landing de Krevta en el celular](capturas/landing-390.png)
 ![Órdenes con el inspector de la orden](capturas/ordens-1440.png)
 ![Órdenes en el celular](capturas/ordens-390.png)
 

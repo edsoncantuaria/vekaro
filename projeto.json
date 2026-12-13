@@ -1,1 +1,30 @@
-{"nome":"Krevta","slug":"krevta","descricao":"Oficina mecânica: clientes, veículos com foto e placa, ordens de serviço, orçamento aprovado pelo cliente por link assinado, estoque de peças com baixa automática, agenda de boxes e mecânicos, cobrança 1-12x parcial e recibo.","paleta":["#F7F8FA fundo","#FFFFFF superficie","#E3E6EA borda","#1A1D21 texto e botao primario","#5F6B7A texto secundario","#6D28D9 acento violeta fino"],"fontes":["Inter"],"forma":"tabela plena de ordens com inspetor a direita, raio 6, filete violeta de 2px no ativo","navegacao":"sidebar branca larga com grupos Oficina/Cadastros/Gestao que vira barra inferior com Mais no celular","anti_padrao":["sidebar colorida","fundo tingido pastel","fonte display ou redonda","tile ou carimbo decorativo","hero em 2 colunas"],"campo":"neutro enterprise #F7F8FA com acento violeta matiz 263 so em filete, link, foco e ponto de status","layout":"Forma: tabela plena de ordens com inspetor a direita; Navegação: sidebar branca com grupos que vira barra inferior no celular; Anti-padrão: sidebar colorida, fundo tingido, fonte display, tile/carimbo, hero em 2 colunas; Campo: neutro #F7F8FA com acento violeta fino; oficina mecanica em React 19 + Hono + node:sqlite, foto de veiculo/peca/cliente/mecanico/fachada, cobranca Pix/Stripe/Mercado Pago 1-12x parcial com webhook assinado; animação-assinatura: filete violeta assenta no item ativo e no inspetor ao abrir a ordem, reduced-motion troca direto"}
+{
+  "nome": "Krevta",
+  "slug": "krevta",
+  "descricao": "Oficina mecânica: clientes, veículos com foto e placa, ordens de serviço, orçamento aprovado pelo cliente por link assinado, estoque de peças com baixa automática, agenda de boxes e mecânicos, cobrança 1-12x parcial e recibo.",
+  "paleta": [
+    "#141B26 campo asfalto profundo",
+    "#1A2230 pista e box no asfalto",
+    "#222D3F box ativo",
+    "#F8FAFC branco de placa",
+    "#1E40AF faixa superior azul da placa",
+    "#7C3AED violeta acao primaria",
+    "#A78BFA violeta demarcacao de box no asfalto",
+    "#F4F6F9 fundo claro do app",
+    "#FFFFFF superficie do app",
+    "#141B26 tinta no app"
+  ],
+  "fontes": ["Saira", "Inter"],
+  "forma": "placa de veiculo (retangulo branco, faixa superior azul, caracteres condensados espacados) e boxes demarcados no asfalto com numero pintado no chao",
+  "navegacao": "planta do patio com 4 boxes numerados na landing (empilhados em coluna no celular) e sidebar asfalto grafite com selo de placa e demarcacao violeta no app logado, barra inferior asfalto no celular",
+  "anti_padrao": [
+    "hero em 2 colunas com screenshot",
+    "grade de cards iguais",
+    "fundo clarinho enterprise generico",
+    "filete de 2px como unica identidade",
+    "ficha de papel quente ou carimbo vermelho da Bancada",
+    "trocar tudo para Inter generico"
+  ],
+  "campo": "asfalto grafite-azulado profundo (#141B26/#1A2230) na landing e na sidebar/barra mobile do app, com branco de placa e acao violeta (#7C3AED/#A78BFA)",
+  "layout": "Forma: placa de veiculo (retangulo branco, faixa superior azul, caracteres condensados espacados) e boxes demarcados no asfalto com numero pintado no chao; Navegação: planta do patio com 4 boxes numerados na landing (empilhados em coluna no celular) e sidebar asfalto grafite com demarcacao violeta no app logado, barra inferior asfalto no celular; Anti-padrão: hero em 2 colunas com screenshot, grade de cards iguais, fundo clarinho enterprise generico, filete de 2px como unica identidade, ficha de papel quente da Bancada; Campo: asfalto grafite-azulado profundo (#141B26/#1A2230) com demarcacoes claras/violeta-claro, branco de placa e violeta #7C3AED de acao; oficina mecanica em React 19 + Hono + node:sqlite, clientes, veiculos com foto e placa, ordens com mao de obra e pecas, orcamento aprovado por link assinado, estoque com baixa automatica, agenda de boxes/mecanicos, cobranca Pix/Stripe/Mercado Pago 1-12x parcial com webhook assinado e recibo; animação-assinatura: placa do veiculo desliza pela pista de manobra entre os boxes com transform e o box ativo acende a demarcacao violeta, reversivel e desligada sob prefers-reduced-motion"
+}
