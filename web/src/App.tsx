@@ -146,11 +146,15 @@ export default function App() {
   return (
     <div className="shell">
       <aside className="sidebar">
-        <div className="brand">
-          <Logo />
-          Krevta
+        <div className="sidebar-seal">
+          <div className="brand">
+            <span className="sidebar-logo-badge" aria-hidden="true">
+              <Logo size={18} />
+            </span>
+            <span className="sidebar-wordmark">KREVTA</span>
+          </div>
+          <div className="shop-name">{boot.company.name}</div>
         </div>
-        <div className="shop-name">{boot.company.name}</div>
         {["Oficina", "Cadastros", "Gestão"].map((group) => (
           <div key={group}>
             <div className="nav-group">{group}</div>
