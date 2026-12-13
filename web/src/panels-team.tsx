@@ -32,7 +32,16 @@ export function TeamPanel({ locale }: { locale: Locale }) {
           </div>
           <div className="panel">
             {mechanics.rows.length === 0 ? (
-              <div className="empty-state">{t(locale, "empty")}</div>
+              <div className="empty-state">
+                <p>{t(locale, "empty")}</p>
+                <button
+                  type="button"
+                  className="btn primary"
+                  onClick={() => setEditing("new")}
+                >
+                  {t(locale, "newMechanic")}
+                </button>
+              </div>
             ) : (
               <table>
                 <tbody>
@@ -81,7 +90,16 @@ export function TeamPanel({ locale }: { locale: Locale }) {
           </div>
           <div className="panel">
             {bays.rows.length === 0 ? (
-              <div className="empty-state">{t(locale, "empty")}</div>
+              <div className="empty-state">
+                <p>{t(locale, "empty")}</p>
+                <button
+                  type="button"
+                  className="btn primary"
+                  onClick={() => setEditingBay("new")}
+                >
+                  {t(locale, "newBay")}
+                </button>
+              </div>
             ) : (
               <table>
                 <tbody>

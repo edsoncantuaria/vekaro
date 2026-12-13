@@ -398,6 +398,12 @@ th.num {
   padding: 36px 20px;
   text-align: center;
   color: var(--muted);
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+.empty-state p {
+  margin: 0;
 }
 .chip {
   display: inline-flex;
@@ -595,6 +601,18 @@ th.num {
   box-shadow: inset 2px 0 0 var(--accent);
   background: var(--bg);
   font-weight: 600;
+}
+.sel-opt.danger {
+  color: var(--bad);
+}
+.menu {
+  position: relative;
+  display: inline-flex;
+}
+.menu .select-menu {
+  left: auto;
+  right: 0;
+  min-width: 176px;
 }
 .photo-row {
   display: flex;

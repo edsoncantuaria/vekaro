@@ -36,7 +36,16 @@ export function CustomersPanel({ locale }: { locale: Locale }) {
       </div>
       <div className="panel table-wrap">
         {rows.length === 0 ? (
-          <div className="empty-state">{t(locale, "empty")}</div>
+          <div className="empty-state">
+            <p>{t(locale, "empty")}</p>
+            <button
+              type="button"
+              className="btn primary"
+              onClick={() => setEditing("new")}
+            >
+              {t(locale, "newCustomer")}
+            </button>
+          </div>
         ) : (
           <table>
             <thead>

@@ -125,7 +125,16 @@ export function OrdersPanel({
           {loading ? (
             <div className="empty-state">{t(locale, "loading")}</div>
           ) : orders.length === 0 ? (
-            <div className="empty-state">{t(locale, "noOrders")}</div>
+            <div className="empty-state">
+              <p>{t(locale, "noOrders")}</p>
+              <button
+                type="button"
+                className="btn primary"
+                onClick={() => setCreating(true)}
+              >
+                {t(locale, "newOrder")}
+              </button>
+            </div>
           ) : (
             <table>
               <thead>
