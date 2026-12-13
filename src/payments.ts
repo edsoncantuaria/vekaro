@@ -105,11 +105,11 @@ export async function createCharge(
     input.installments < 1 ||
     input.installments > 12
   )
-    throw new HttpError(400, "Eu parcelo de 1 a 12 vezes.");
+    throw new HttpError(400, "Parcelamento de 1 a 12 vezes.");
   if (input.amountCents < 100 || input.amountCents > input.maxCents)
     throw new HttpError(
       400,
-      `Eu aceito cobrar uma parte agora entre R$ 1,00 e R$ ${(input.maxCents / 100).toFixed(2).replace(".", ",")}.`,
+      `Pagamento parcial aceito agora entre R$ 1,00 e R$ ${(input.maxCents / 100).toFixed(2).replace(".", ",")}.`,
     );
   const chargeId = id("chg");
   let checkoutUrl = "";
@@ -117,7 +117,7 @@ export async function createCharge(
   let externalId = "";
   if (input.provider === "pix") {
     if (!env.pixKey)
-      throw new HttpError(503, "Meu Pix não está configurado: falta PIX_KEY.");
+      throw new HttpError(503, "Pix não configurado: falta PIX_KEY.");
     code = pixCode(
       env.pixKey,
       input.companyName,
@@ -129,7 +129,7 @@ export async function createCharge(
     if (!env.stripeKey)
       throw new HttpError(
         503,
-        "Minha Stripe não está configurada: falta STRIPE_SECRET_KEY.",
+        "Stripe não configurada: falta STRIPE_SECRET_KEY.",
       );
     const form = new URLSearchParams({
       mode: "payment",
@@ -162,7 +162,7 @@ export async function createCharge(
     if (!env.mercadoPagoToken)
       throw new HttpError(
         503,
-        "Meu Mercado Pago não está configurado: falta MERCADOPAGO_ACCESS_TOKEN.",
+        "Mercado Pago não configurado: falta MERCADOPAGO_ACCESS_TOKEN.",
       );
     const res = await fetchFn(
       "https://api.mercadopago.com/checkout/preferences",
@@ -217,7 +217,7 @@ export async function createCharge(
     `SELECT ${CHARGE_COLS} FROM charges WHERE id = ?`,
     chargeId,
   );
-  if (!row) throw new HttpError(500, "Não consegui gravar a cobrança.");
+  if (!row) throw new HttpError(500, "Não foi possível gravar a cobrança.");
   return row;
 }
 

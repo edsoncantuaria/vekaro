@@ -6,26 +6,18 @@ test("fluxo completo da oficina: cadastro, ordem, aprovação por link, estoque,
 }) => {
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: /Eu abro a ordem/ }),
+    page.getByRole("heading", { name: /Ordem aberta/ }),
   ).toBeVisible();
-  await page
-    .getByRole("button", { name: "Abrir minha oficina" })
-    .first()
-    .click();
-  await page.getByLabel("Meu nome").fill("Edson Exemplo");
-  await page.getByLabel("Nome da minha oficina").fill("Oficina Exemplo E2E");
+  await page.getByRole("button", { name: "Abrir oficina" }).first().click();
+  await page.getByLabel("Nome").fill("Edson Exemplo");
+  await page.getByLabel("Nome da oficina").fill("Oficina Exemplo E2E");
   await page.getByLabel("E-mail").fill("e2e@exemplo.com.br");
-  await page.getByLabel("Minha senha").fill("senha-forte-1");
-  await page
-    .getByRole("button", { name: "Abrir minha oficina" })
-    .last()
-    .click();
-  await expect(
-    page.getByRole("heading", { name: "Minhas ordens" }),
-  ).toBeVisible();
+  await page.getByLabel("Senha").fill("senha-forte-1");
+  await page.getByRole("button", { name: "Abrir oficina" }).last().click();
+  await expect(page.getByRole("heading", { name: "Ordens" })).toBeVisible();
 
   // Cliente
-  await page.getByRole("button", { name: "Meus clientes" }).click();
+  await page.getByRole("button", { name: "Clientes" }).click();
   await page.getByRole("button", { name: "Novo cliente" }).click();
   await page.getByLabel("Nome", { exact: true }).fill("Marina Duarte");
   await page.getByLabel("Telefone/WhatsApp").fill("21999990000");
@@ -34,7 +26,7 @@ test("fluxo completo da oficina: cadastro, ordem, aprovação por link, estoque,
   await expect(page.getByText("Marina Duarte")).toBeVisible();
 
   // Veículo
-  await page.getByRole("button", { name: "Meus veículos" }).click();
+  await page.getByRole("button", { name: "Veículos" }).click();
   await page.getByRole("button", { name: "Novo veículo" }).click();
   await page.getByLabel("Placa").fill("BRA2E19");
   await page.getByLabel("Marca").fill("Fiat");
@@ -44,7 +36,7 @@ test("fluxo completo da oficina: cadastro, ordem, aprovação por link, estoque,
   await expect(page.getByText("BRA-2E19")).toBeVisible();
 
   // Peça
-  await page.getByRole("button", { name: "Meu estoque" }).click();
+  await page.getByRole("button", { name: "Estoque" }).click();
   await page.getByRole("button", { name: "Nova peça" }).click();
   await page
     .getByLabel("Nome", { exact: true })
@@ -57,7 +49,7 @@ test("fluxo completo da oficina: cadastro, ordem, aprovação por link, estoque,
   await expect(page.getByText("Pastilha de freio dianteira")).toBeVisible();
 
   // Equipe e box
-  await page.getByRole("button", { name: "Minha equipe e boxes" }).click();
+  await page.getByRole("button", { name: "Equipe e boxes" }).click();
   await page.getByRole("button", { name: "Novo mecânico" }).click();
   await page.getByLabel("Nome", { exact: true }).fill("Carlos Mecânico");
   await page.getByLabel("Especialidade").fill("Freios");
@@ -69,7 +61,7 @@ test("fluxo completo da oficina: cadastro, ordem, aprovação por link, estoque,
   await expect(page.getByText("Box 1")).toBeVisible();
 
   // Ordem
-  await page.getByRole("button", { name: "Minhas ordens" }).click();
+  await page.getByRole("button", { name: "Ordens" }).click();
   await page.getByRole("button", { name: "Nova ordem" }).click();
   await page
     .getByLabel("Queixa do cliente")
@@ -96,7 +88,7 @@ test("fluxo completo da oficina: cadastro, ordem, aprovação por link, estoque,
     .getByRole("button", { name: "Enviar orçamento ao cliente" })
     .last()
     .click();
-  const link = await page.getByLabel("Copiar meu link").inputValue();
+  const link = await page.getByLabel("Copiar link").inputValue();
   expect(link).toContain("/orcamento/");
   await page.getByRole("button", { name: "Fechar" }).last().click();
 
@@ -105,7 +97,7 @@ test("fluxo completo da oficina: cadastro, ordem, aprovação por link, estoque,
   await expect(customerPage.getByText("Seu orçamento")).toBeVisible();
   await expect(customerPage.getByText("R$ 578,00").first()).toBeVisible();
   await customerPage
-    .getByRole("button", { name: "Eu aprovo este orçamento" })
+    .getByRole("button", { name: "Aprovar este orçamento" })
     .click();
   await expect(customerPage.getByText(/Orçamento aprovado/)).toBeVisible();
   await customerPage.close();
@@ -117,12 +109,12 @@ test("fluxo completo da oficina: cadastro, ordem, aprovação por link, estoque,
   await expect(page.getByText("Em execução").first()).toBeVisible();
 
   // Estoque baixou de 6 para 4
-  await page.getByRole("button", { name: "Meu estoque" }).click();
+  await page.getByRole("button", { name: "Estoque" }).click();
   await expect(
     page.getByRole("cell", { name: "4", exact: true }),
   ).toBeVisible();
 
-  await page.getByRole("button", { name: "Minhas ordens" }).click();
+  await page.getByRole("button", { name: "Ordens" }).click();
   await page.getByText("BRA-2E19").first().click();
   await page.getByRole("button", { name: "Marcar pronta" }).click();
   await expect(page.getByText("Pronta").first()).toBeVisible();
@@ -136,14 +128,14 @@ test("fluxo completo da oficina: cadastro, ordem, aprovação por link, estoque,
   await expect(page.getByText("R$ 289,00").first()).toBeVisible();
   await page.getByRole("button", { name: "Recibo" }).click();
   await expect(page.getByText("Recibo de pagamento")).toBeVisible();
-  await expect(page.getByText(/Recebi de/)).toBeVisible();
+  await expect(page.getByText(/Recebido de/)).toBeVisible();
   await page.getByRole("button", { name: "Fechar" }).last().click();
 
   await page.getByRole("button", { name: "Entregar ao cliente" }).click();
   await expect(page.getByText("Entregue").first()).toBeVisible();
 
   // Relatório
-  await page.getByRole("button", { name: "Meu relatório do mês" }).click();
+  await page.getByRole("button", { name: "Relatório do mês" }).click();
   await expect(page.getByText("Recebido no mês")).toBeVisible();
   await expect(page.getByText("R$ 289,00").first()).toBeVisible();
 });

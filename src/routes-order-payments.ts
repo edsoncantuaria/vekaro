@@ -21,7 +21,7 @@ export function registerOrderPaymentRoutes(app: Hono, deps: AppDeps) {
     if (d.amountCents > order.balanceCents)
       throw new HttpError(
         400,
-        `Meu saldo dessa ordem é R$ ${(order.balanceCents / 100).toFixed(2).replace(".", ",")}; eu aceito uma parte até esse valor.`,
+        `O saldo dessa ordem é R$ ${(order.balanceCents / 100).toFixed(2).replace(".", ",")}; pagamento parcial aceito até esse valor.`,
       );
     const chargeId = id("chg");
     db.run(
@@ -86,7 +86,7 @@ export function registerOrderPaymentRoutes(app: Hono, deps: AppDeps) {
       s.company.id,
       order.id,
     );
-    if (!charge) throw new HttpError(404, "Não achei esse recibo.");
+    if (!charge) throw new HttpError(404, "Recibo não encontrado.");
     return c.json({
       receipt: {
         number: charge.id.slice(-8).toUpperCase(),

@@ -1,12 +1,12 @@
 # Krevta
 
-I run my auto repair shop in Krevta: customers, vehicles with photo and plate, work orders with labor and parts, quotes the customer approves through a signed public link, parts stock with automatic deduction, bay and mechanic scheduling, charging in 1–12 installments (partial amounts allowed) and receipts.
+Auto repair shop in Krevta: customers, vehicles with photo and plate, work orders with labor and parts, quotes the customer approves through a signed public link, parts stock with automatic deduction, bay and mechanic scheduling, charging in 1–12 installments (partial amounts allowed) and receipts.
 
 ![Krevta landing](capturas/landing-1440.png)
-![My orders with the order inspector](capturas/ordens-1440.png)
-![My orders on mobile](capturas/ordens-390.png)
+![Orders with the order inspector](capturas/ordens-1440.png)
+![Orders on mobile](capturas/ordens-390.png)
 
-## What I do in it
+## Features
 
 - Register customers and vehicles (photo, plate in old or Mercosur format, mileage) and see each vehicle's full history.
 - Open a work order, add labor and parts from stock, set discount, mechanic, bay and promised time.

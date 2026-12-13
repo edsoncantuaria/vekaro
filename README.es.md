@@ -1,19 +1,19 @@
 # Krevta
 
-Manejo mi taller mecánico en Krevta: clientes, vehículos con foto y patente, órdenes de servicio con mano de obra y piezas, presupuesto que el cliente aprueba por un enlace público firmado, stock de piezas con descuento automático, agenda de boxes y mecánicos, cobro de 1 a 12 cuotas (acepto pagar una parte) y recibo.
+Taller mecánico en Krevta: clientes, vehículos con foto y patente, órdenes de servicio con mano de obra y piezas, presupuesto que el cliente aprueba por un enlace público firmado, stock de piezas con descuento automático, agenda de boxes y mecánicos, cobro de 1 a 12 cuotas (pago parcial aceptado) y recibo.
 
 ![Landing de Krevta](capturas/landing-1440.png)
-![Mis órdenes con el inspector de la orden](capturas/ordens-1440.png)
-![Mis órdenes en el celular](capturas/ordens-390.png)
+![Órdenes con el inspector de la orden](capturas/ordens-1440.png)
+![Órdenes en el celular](capturas/ordens-390.png)
 
-## Qué hago en ella
+## Funcionalidades
 
-- Registro clientes y vehículos (foto, patente antigua o Mercosur, kilometraje) y veo el historial completo de cada vehículo.
-- Abro la orden de servicio, agrego mano de obra y piezas del stock, defino descuento, mecánico, box y plazo prometido.
-- Envío el presupuesto por enlace firmado (7 días); el cliente aprueba o rechaza sin crear cuenta, y la respuesta queda registrada con nombre y hora.
-- Empiezo el servicio y la pieza sale del stock sola; cancelar la devuelve. El stock nunca queda negativo.
-- Agendo boxes y mecánicos con detección de conflicto.
-- Cobro el saldo de la orden entero o en parte: efectivo/tarjeta/Pix/transferencia registrados en el taller, o Pix copiar y pegar, Stripe y Mercado Pago en 1–12 cuotas con webhook firmado. Todo cobro pagado genera recibo imprimible.
+- Clientes y vehículos (foto, patente antigua o Mercosur, kilometraje) con historial completo de cada vehículo.
+- Orden de servicio con mano de obra y piezas del stock, descuento, mecánico, box y plazo prometido.
+- Presupuesto por enlace firmado (7 días); el cliente aprueba o rechaza sin crear cuenta, y la respuesta queda registrada con nombre y hora.
+- Inicio del servicio con descuento automático de la pieza en el stock; cancelar la devuelve. El stock nunca queda negativo.
+- Agenda de boxes y mecánicos con detección de conflicto.
+- Cobro del saldo de la orden entero o en parte: efectivo/tarjeta/Pix/transferencia registrados en el taller, o Pix copiar y pegar, Stripe y Mercado Pago en 1–12 cuotas con webhook firmado. Todo cobro pagado genera recibo imprimible.
 - Informe del mes: recibido, entregadas, ticket promedio, saldo a cobrar, piezas que más salieron, órdenes por mecánico y stock bajo.
 - Planes con límite aplicado (órdenes por mes, boxes, mecánicos), cobrados de la misma forma, con pago parcial.
 - Interfaz en portugués, inglés y español. Solo componentes propios: nada de diálogos, selectores, calendarios o botones de archivo nativos.
@@ -22,7 +22,7 @@ Manejo mi taller mecánico en Krevta: clientes, vehículos con foto y patente, �
 
 React 19 + Vite + TypeScript al frente, Hono + `node:sqlite` atrás, Vitest y Playwright en las pruebas. Un proceso Node sirve la API y el front compilado.
 
-## Cómo la ejecuto
+## Cómo ejecutar
 
 ```bash
 npm ci
@@ -32,7 +32,7 @@ npm start          # http://localhost:4173
 
 La configuración viene de variables de entorno (vea `.env.example`): `PORT`, `APP_URL`, `KREVTA_DB`, `APP_SECRET`, SMTP (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`) para recuperación de contraseña y e-mail del presupuesto, y proveedores de pago (`PIX_KEY`, `PIX_CITY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `MERCADOPAGO_ACCESS_TOKEN`, `MERCADOPAGO_WEBHOOK_SECRET`). Sin SMTP o sin proveedor, la acción afectada falla con un error claro que nombra la variable que falta — nada se simula.
 
-## Cómo la verifico
+## Cómo verificar
 
 ```bash
 npm run check      # typecheck + lint + format:check

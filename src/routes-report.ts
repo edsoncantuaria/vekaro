@@ -12,7 +12,7 @@ export function registerReportRoutes(app: Hono, deps: AppDeps) {
     try {
       range = monthRange(month);
     } catch {
-      throw new HttpError(400, "Meu mês precisa vir como AAAA-MM.");
+      throw new HttpError(400, "O mês precisa vir como AAAA-MM.");
     }
     const received = db.get<{ n: number; total: number }>(
       `SELECT COUNT(*) AS n, COALESCE(SUM(amount_cents),0) AS total FROM charges

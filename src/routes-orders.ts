@@ -24,11 +24,11 @@ export function registerOrderRoutes(app: Hono, deps: AppDeps) {
         order.companyId,
       );
       if (!part)
-        throw new HttpError(400, "Uma peça da ordem saiu do meu cadastro.");
+        throw new HttpError(400, "Uma peça da ordem saiu do cadastro.");
       if (part.stock < item.qty)
         throw new HttpError(
           409,
-          `Meu estoque de ${part.name} tem ${part.stock} e a ordem pede ${item.qty}; eu não dou baixa no negativo.`,
+          `Estoque de ${part.name}: ${part.stock}; a ordem pede ${item.qty}. Baixa no negativo não é permitida.`,
         );
     }
     for (const item of itemsOf(order.id)) {
@@ -92,7 +92,7 @@ export function registerOrderRoutes(app: Hono, deps: AppDeps) {
         s.company.id,
       )
     )
-      throw new HttpError(400, "Escolha um veículo da minha oficina.");
+      throw new HttpError(400, "Escolha um veículo da oficina.");
     const plan = planOf(s.company.plan);
     const monthStart = new Date();
     monthStart.setUTCDate(1);
@@ -106,7 +106,7 @@ export function registerOrderRoutes(app: Hono, deps: AppDeps) {
     if (used >= plan.ordersPerMonth)
       throw new HttpError(
         403,
-        `Meu plano ${plan.name} aceita ${plan.ordersPerMonth} ordens por mês; suba de plano para abrir mais.`,
+        `O plano ${plan.name} aceita ${plan.ordersPerMonth} ordens por mês; suba de plano para abrir mais.`,
       );
     const oid = id("ord");
     const number =
@@ -186,7 +186,7 @@ export function registerOrderRoutes(app: Hono, deps: AppDeps) {
     if (["delivered", "cancelled"].includes(order.status))
       throw new HttpError(
         409,
-        "Minha ordem já fechou; eu não mexo nos itens dela.",
+        "Ordem já fechada; itens não podem ser alterados.",
       );
     const d = z
       .object({
@@ -198,7 +198,7 @@ export function registerOrderRoutes(app: Hono, deps: AppDeps) {
       })
       .parse(await body(c));
     if (d.kind === "part") {
-      if (!d.partId) throw new HttpError(400, "Escolha a peça do meu estoque.");
+      if (!d.partId) throw new HttpError(400, "Escolha a peça do estoque.");
       if (
         !db.get(
           "SELECT id FROM parts WHERE id = ? AND company_id = ?",
@@ -206,7 +206,7 @@ export function registerOrderRoutes(app: Hono, deps: AppDeps) {
           s.company.id,
         )
       )
-        throw new HttpError(400, "Não achei essa peça no meu estoque.");
+        throw new HttpError(400, "Peça não encontrada no estoque.");
     }
     const itemId = id("itm");
     db.tx(() => {
@@ -232,7 +232,7 @@ export function registerOrderRoutes(app: Hono, deps: AppDeps) {
     const s = requireSession(deps, c);
     const order = getOrder(s.company.id, c.req.param("id"));
     const item = itemsOf(order.id).find((i) => i.id === c.req.param("itemId"));
-    if (!item) throw new HttpError(404, "Não achei esse item na ordem.");
+    if (!item) throw new HttpError(404, "Item não encontrado na ordem.");
     db.tx(() => {
       if (item.stockDeducted && item.partId)
         db.run(
@@ -252,7 +252,7 @@ export function registerOrderRoutes(app: Hono, deps: AppDeps) {
     if (!canTransition(order.status, d.status))
       throw new HttpError(
         409,
-        `Eu não levo a ordem de ${order.status} para ${d.status}.`,
+        `Transição de ordem inválida de ${order.status} para ${d.status}.`,
       );
     db.tx(() => {
       if (d.status === "in_progress") deductStock(order);
@@ -276,7 +276,7 @@ export function registerOrderRoutes(app: Hono, deps: AppDeps) {
     if (itemsOf(order.id).length === 0)
       throw new HttpError(
         400,
-        "Meu orçamento precisa de pelo menos um item antes de ir para o cliente.",
+        "O orçamento precisa de pelo menos um item antes de ir para o cliente.",
       );
     if (!["quote", "awaiting_approval", "rejected"].includes(order.status))
       throw new HttpError(409, "Essa ordem já saiu da fase de orçamento.");
@@ -295,7 +295,7 @@ export function registerOrderRoutes(app: Hono, deps: AppDeps) {
       if (!order.customerEmail)
         throw new HttpError(
           400,
-          "Meu cliente não tem e-mail cadastrado; copie o link e mande você.",
+          "Cliente sem e-mail cadastrado; copie o link e envie manualmente.",
         );
       const full = decorate(getOrder(s.company.id, order.id));
       await deps.mailer.send(
@@ -314,22 +314,22 @@ export function registerOrderRoutes(app: Hono, deps: AppDeps) {
 
   function publicOrder(signed: string) {
     const [encoded, sig] = signed.split(".");
-    if (!encoded || !sig) throw new HttpError(404, "Não achei esse orçamento.");
+    if (!encoded || !sig) throw new HttpError(404, "Orçamento não encontrado.");
     const payload = Buffer.from(encoded, "base64url").toString("utf8");
     if (signHmacHex(payload, appSecret(deps)) !== sig)
-      throw new HttpError(404, "Não achei esse orçamento.");
+      throw new HttpError(404, "Orçamento não encontrado.");
     const [orderId, expires] = payload.split(".");
     if (!orderId || Number(expires) < Date.now())
       throw new HttpError(
         410,
-        "Meu link de orçamento venceu; peça um novo para a oficina.",
+        "Link de orçamento vencido; peça um novo para a oficina.",
       );
     const order = db.get<OrderRow>(
       `SELECT ${ORDER_COLS} ${ORDER_JOIN} WHERE o.id = ? AND o.quote_token_hash = ?`,
       orderId,
       sha256(signed),
     );
-    if (!order) throw new HttpError(404, "Não achei esse orçamento.");
+    if (!order) throw new HttpError(404, "Orçamento não encontrado.");
     const company = db.get<{
       name: string;
       logo: string;

@@ -46,7 +46,7 @@ export function registerAgendaRoutes(app: Hono, deps: AppDeps) {
     if (d.endsAt <= d.startsAt)
       throw new HttpError(
         400,
-        "Meu horário de fim precisa ser depois do início.",
+        "O horário de fim precisa ser depois do início.",
       );
     if (
       !db.get(
@@ -55,7 +55,7 @@ export function registerAgendaRoutes(app: Hono, deps: AppDeps) {
         s.company.id,
       )
     )
-      throw new HttpError(400, "Escolha um veículo da minha oficina.");
+      throw new HttpError(400, "Escolha um veículo da oficina.");
     const clash = db.all<{
       bayId: string | null;
       mechanicId: string | null;
@@ -74,12 +74,12 @@ export function registerAgendaRoutes(app: Hono, deps: AppDeps) {
       if (d.bayId && other.bayId === d.bayId)
         throw new HttpError(
           409,
-          "Esse box já está ocupado nesse horário na minha agenda.",
+          "Esse box já está ocupado nesse horário na agenda.",
         );
       if (d.mechanicId && other.mechanicId === d.mechanicId)
         throw new HttpError(
           409,
-          "Esse mecânico já está ocupado nesse horário na minha agenda.",
+          "Esse mecânico já está ocupado nesse horário na agenda.",
         );
     }
     const aid = id("apt");

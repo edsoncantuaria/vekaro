@@ -326,16 +326,16 @@ try {
   async function login(page) {
     await page.goto(BASE);
     await page
-      .getByRole("button", { name: "Entrar na minha oficina" })
+      .getByRole("button", { name: "Entrar na oficina" })
       .first()
       .click();
     await page.getByLabel("E-mail").fill("capturas@krevta.example.com");
-    await page.getByLabel("Minha senha").fill("senha-capturas-1");
+    await page.getByLabel("Senha").fill("senha-capturas-1");
     await page
-      .getByRole("button", { name: "Entrar na minha oficina" })
+      .getByRole("button", { name: "Entrar na oficina" })
       .last()
       .click();
-    await page.getByRole("heading", { name: "Minhas ordens" }).waitFor();
+    await page.getByRole("heading", { name: "Ordens" }).waitFor();
   }
 
   for (const [width, height] of [
@@ -346,7 +346,7 @@ try {
   ]) {
     await shot("landing", width, height, async (page) => {
       await page.goto(BASE);
-      await page.getByRole("heading", { name: /Eu abro a ordem/ }).waitFor();
+      await page.getByRole("heading", { name: /Ordem aberta/ }).waitFor();
     });
     await shot("ordens", width, height, async (page) => {
       await login(page);
@@ -358,17 +358,17 @@ try {
   }
   await shot("agenda", 1440, 900, async (page) => {
     await login(page);
-    await page.getByRole("button", { name: "Minha agenda" }).click();
+    await page.getByRole("button", { name: "Agenda" }).click();
     await page.getByText("Diagnóstico da injeção").waitFor();
   });
   await shot("estoque", 1440, 900, async (page) => {
     await login(page);
-    await page.getByRole("button", { name: "Meu estoque" }).click();
+    await page.getByRole("button", { name: "Estoque" }).click();
     await page.getByText("Pastilha de freio dianteira").waitFor();
   });
   await shot("relatorio", 1440, 900, async (page) => {
     await login(page);
-    await page.getByRole("button", { name: "Meu relatório do mês" }).click();
+    await page.getByRole("button", { name: "Relatório do mês" }).click();
     await page.getByText("Recebido no mês").waitFor();
   });
   await shot("orcamento", 390, 844, async (page) => {

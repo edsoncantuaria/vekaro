@@ -95,8 +95,7 @@ export function registerShopRoutes(app: Hono, deps: AppDeps) {
       c.req.param("id"),
       s.company.id,
     );
-    if (!cur)
-      throw new HttpError(404, "Não achei esse cliente na minha oficina.");
+    if (!cur) throw new HttpError(404, "Cliente não encontrado nesta oficina.");
     db.run(
       `UPDATE customers SET name = ?, document = ?, phone = ?, email = ?, address = ?, notes = ?, photo = ?
        WHERE id = ? AND company_id = ?`,
@@ -122,7 +121,7 @@ export function registerShopRoutes(app: Hono, deps: AppDeps) {
     if ((used?.n ?? 0) > 0)
       throw new HttpError(
         409,
-        "Esse cliente tem veículo cadastrado; eu não apago o histórico dele.",
+        "Esse cliente tem veículo cadastrado; o histórico dele não pode ser apagado.",
       );
     db.run(
       "DELETE FROM customers WHERE id = ? AND company_id = ?",
@@ -157,7 +156,7 @@ export function registerShopRoutes(app: Hono, deps: AppDeps) {
     if (!isValidPlate(d.plate))
       throw new HttpError(
         400,
-        "Minha placa precisa ser ABC-1234 ou ABC1D23 (Mercosul).",
+        "A placa precisa ser ABC-1234 ou ABC1D23 (Mercosul).",
       );
     const customer = db.get(
       "SELECT id FROM customers WHERE id = ? AND company_id = ?",
@@ -165,10 +164,7 @@ export function registerShopRoutes(app: Hono, deps: AppDeps) {
       companyId,
     );
     if (!customer)
-      throw new HttpError(
-        400,
-        "Escolha o dono do veículo entre os meus clientes.",
-      );
+      throw new HttpError(400, "Escolha o dono do veículo entre os clientes.");
     const plate = normalizePlate(d.plate);
     const clash = db.get<{ id: string }>(
       "SELECT id FROM vehicles WHERE company_id = ? AND plate = ?",
@@ -178,7 +174,7 @@ export function registerShopRoutes(app: Hono, deps: AppDeps) {
     if (clash && clash.id !== existingId)
       throw new HttpError(
         409,
-        "Já tenho um veículo com essa placa na minha oficina.",
+        "Já existe veículo com essa placa nesta oficina.",
       );
     return plate;
   }
@@ -214,8 +210,7 @@ export function registerShopRoutes(app: Hono, deps: AppDeps) {
       c.req.param("id"),
       s.company.id,
     );
-    if (!cur)
-      throw new HttpError(404, "Não achei esse veículo na minha oficina.");
+    if (!cur) throw new HttpError(404, "Veículo não encontrado nesta oficina.");
     const plate = saveVehicle(s.company.id, d, c.req.param("id"));
     db.run(
       `UPDATE vehicles SET customer_id = ?, plate = ?, brand = ?, model = ?, year = ?, color = ?,
@@ -245,7 +240,7 @@ export function registerShopRoutes(app: Hono, deps: AppDeps) {
     if ((used?.n ?? 0) > 0)
       throw new HttpError(
         409,
-        "Esse veículo tem ordem de serviço; eu guardo o histórico dele.",
+        "Esse veículo tem ordem de serviço; o histórico dele é mantido.",
       );
     db.run(
       "DELETE FROM vehicles WHERE id = ? AND company_id = ?",
@@ -265,7 +260,7 @@ export function registerShopRoutes(app: Hono, deps: AppDeps) {
       s.company.id,
     );
     if (!vehicle)
-      throw new HttpError(404, "Não achei esse veículo na minha oficina.");
+      throw new HttpError(404, "Veículo não encontrado nesta oficina.");
     const orders = db.all(
       `SELECT o.id, o.number, o.status, o.complaint, o.km, o.discount_cents AS discountCents,
        o.created_at AS createdAt, o.delivered_at AS deliveredAt,
@@ -323,7 +318,7 @@ export function registerShopRoutes(app: Hono, deps: AppDeps) {
       c.req.param("id"),
       s.company.id,
     );
-    if (!cur) throw new HttpError(404, "Não achei essa peça no meu estoque.");
+    if (!cur) throw new HttpError(404, "Peça não encontrada no estoque.");
     db.run(
       `UPDATE parts SET name = ?, sku = ?, brand = ?, stock = ?, min_stock = ?, cost_cents = ?,
        price_cents = ?, photo = ? WHERE id = ? AND company_id = ?`,
@@ -350,7 +345,7 @@ export function registerShopRoutes(app: Hono, deps: AppDeps) {
     if ((used?.n ?? 0) > 0)
       throw new HttpError(
         409,
-        "Essa peça já entrou numa ordem; eu não apago o registro.",
+        "Essa peça já entrou numa ordem; o registro não pode ser apagado.",
       );
     db.run(
       "DELETE FROM parts WHERE id = ? AND company_id = ?",
@@ -382,7 +377,7 @@ export function registerShopRoutes(app: Hono, deps: AppDeps) {
     if (d.active && n >= plan.mechanics)
       throw new HttpError(
         403,
-        `Meu plano ${plan.name} aceita ${plan.mechanics} mecânicos ativos; suba de plano para cadastrar mais.`,
+        `O plano ${plan.name} aceita ${plan.mechanics} mecânicos ativos; suba de plano para cadastrar mais.`,
       );
     const mid = id("mec");
     db.run(
@@ -407,8 +402,7 @@ export function registerShopRoutes(app: Hono, deps: AppDeps) {
       c.req.param("id"),
       s.company.id,
     );
-    if (!cur)
-      throw new HttpError(404, "Não achei esse mecânico na minha equipe.");
+    if (!cur) throw new HttpError(404, "Mecânico não encontrado na equipe.");
     db.run(
       `UPDATE mechanics SET name = ?, specialty = ?, phone = ?, photo = ?, active = ?
        WHERE id = ? AND company_id = ?`,
@@ -453,7 +447,7 @@ export function registerShopRoutes(app: Hono, deps: AppDeps) {
     if (n >= plan.bays)
       throw new HttpError(
         403,
-        `Meu plano ${plan.name} aceita ${plan.bays} boxes; suba de plano para cadastrar mais.`,
+        `O plano ${plan.name} aceita ${plan.bays} boxes; suba de plano para cadastrar mais.`,
       );
     const bid = id("bay");
     db.run(

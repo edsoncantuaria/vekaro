@@ -1,19 +1,19 @@
 # Krevta
 
-Eu toco a minha oficina mecânica na Krevta: clientes, veículos com foto e placa, ordens de serviço com mão de obra e peças, orçamento que o cliente aprova por link público assinado, estoque de peças com baixa automática, agenda de boxes e mecânicos, cobrança de 1 a 12x (aceito pagar uma parte) e recibo.
+Oficina mecânica na Krevta: clientes, veículos com foto e placa, ordens de serviço com mão de obra e peças, orçamento que o cliente aprova por link público assinado, estoque de peças com baixa automática, agenda de boxes e mecânicos, cobrança de 1 a 12x (pagamento parcial aceito) e recibo.
 
 ![Landing da Krevta](capturas/landing-1440.png)
-![Minhas ordens com o inspetor da ordem](capturas/ordens-1440.png)
-![Minhas ordens no celular](capturas/ordens-390.png)
+![Ordens com o inspetor da ordem](capturas/ordens-1440.png)
+![Ordens no celular](capturas/ordens-390.png)
 
-## O que eu faço nela
+## Funcionalidades
 
-- Cadastro clientes e veículos (foto, placa antiga ou Mercosul, quilometragem) e vejo o histórico completo de cada veículo.
-- Abro a ordem de serviço, adiciono mão de obra e peças do estoque, defino desconto, mecânico, box e prazo prometido.
-- Mando o orçamento por link assinado (7 dias); o cliente aprova ou recusa sem criar conta, e a resposta fica registrada com nome e hora.
-- Começo o serviço e a peça sai do estoque sozinha; cancelar devolve. O estoque nunca fica negativo.
-- Agendo boxes e mecânicos com detecção de conflito.
-- Cobro o saldo da ordem inteiro ou em parte: dinheiro/cartão/Pix/transferência registrados na oficina, ou Pix copia e cola, Stripe e Mercado Pago em 1–12x com webhook assinado. Toda cobrança paga gera recibo imprimível.
+- Clientes e veículos (foto, placa antiga ou Mercosul, quilometragem) com histórico completo de cada veículo.
+- Ordem de serviço com mão de obra e peças do estoque, desconto, mecânico, box e prazo prometido.
+- Orçamento por link assinado (7 dias); o cliente aprova ou recusa sem criar conta, e a resposta fica registrada com nome e hora.
+- Início do serviço com baixa automática da peça no estoque; cancelar devolve. O estoque nunca fica negativo.
+- Agenda de boxes e mecânicos com detecção de conflito.
+- Cobrança do saldo da ordem inteira ou em parte: dinheiro/cartão/Pix/transferência registrados na oficina, ou Pix copia e cola, Stripe e Mercado Pago em 1–12x com webhook assinado. Toda cobrança paga gera recibo imprimível.
 - Relatório do mês: recebido, entregues, ticket médio, saldo a receber, peças que mais saíram, ordens por mecânico e estoque baixo.
 - Planos com limite aplicado (ordens por mês, boxes, mecânicos), cobrados do mesmo jeito, com pagamento parcial.
 - Interface em português, inglês e espanhol. Só componentes próprios: nada de diálogo, seletor, calendário ou botão de arquivo nativos.
@@ -22,7 +22,7 @@ Eu toco a minha oficina mecânica na Krevta: clientes, veículos com foto e plac
 
 React 19 + Vite + TypeScript na frente, Hono + `node:sqlite` atrás, Vitest e Playwright nos testes. Um processo Node serve a API e o front compilado.
 
-## Como eu rodo
+## Como rodar
 
 ```bash
 npm ci
@@ -32,7 +32,7 @@ npm start          # http://localhost:4173
 
 A configuração vem de variáveis de ambiente (veja `.env.example`): `PORT`, `APP_URL`, `KREVTA_DB`, `APP_SECRET`, SMTP (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`) para recuperação de senha e e-mail do orçamento, e provedores de pagamento (`PIX_KEY`, `PIX_CITY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `MERCADOPAGO_ACCESS_TOKEN`, `MERCADOPAGO_WEBHOOK_SECRET`). Sem SMTP ou sem provedor, a ação afetada falha com erro claro nomeando a variável que falta — nada é simulado.
 
-## Como eu confiro
+## Como conferir
 
 ```bash
 npm run check      # typecheck + lint + format:check

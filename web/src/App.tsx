@@ -233,10 +233,7 @@ export default function App() {
               className={view === v ? "active" : ""}
               onClick={() => setView(v)}
             >
-              {t(locale, item.key).replace(
-                /^(Minhas|Meus|Minha|Meu|My|Mis|Mi) /,
-                "",
-              )}
+              {t(locale, item.key)}
             </button>
           );
         })}

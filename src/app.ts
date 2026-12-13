@@ -61,13 +61,13 @@ export function createApp(deps: AppDeps) {
       return c.json({ error: err.message }, err.status as 400);
     if (err instanceof z.ZodError)
       return c.json(
-        { error: "Confira os campos que eu marquei e tente de novo." },
+        { error: "Confira os campos marcados e tente de novo." },
         400,
       );
     process.stderr.write(
       `erro: ${err instanceof Error ? err.message : String(err)}\n`,
     );
-    return c.json({ error: "Algo falhou do meu lado; tente de novo." }, 500);
+    return c.json({ error: "Algo falhou; tente de novo." }, 500);
   });
 
   app.get("/api/health", (c) => c.json({ ok: true, app: "krevta" }));
@@ -108,7 +108,7 @@ export function createApp(deps: AppDeps) {
     if (deps.db.get("SELECT id FROM users WHERE email = ?", email))
       throw new HttpError(
         409,
-        "Já tenho uma conta com esse e-mail; entre com ele.",
+        "Já existe conta com esse e-mail; entre com ele.",
       );
     const userId = id("usr");
     const companyId = id("cmp");
@@ -149,7 +149,7 @@ export function createApp(deps: AppDeps) {
       companyId,
     );
     if (!user || !company)
-      throw new HttpError(500, "Não consegui abrir minha oficina.");
+      throw new HttpError(500, "Não foi possível abrir a oficina.");
     return c.json(
       { user: publicUser(user), company: publicCompany(company) },
       201,
@@ -168,13 +168,12 @@ export function createApp(deps: AppDeps) {
       data.email.toLowerCase(),
     );
     if (!user || !verifyPassword(data.password, user.passwordHash))
-      throw new HttpError(401, "Meu e-mail ou minha senha não conferem.");
+      throw new HttpError(401, "E-mail ou senha não conferem.");
     const member = deps.db.get<{ companyId: string }>(
       "SELECT company_id AS companyId FROM members WHERE user_id = ? ORDER BY rowid LIMIT 1",
       user.id,
     );
-    if (!member)
-      throw new HttpError(403, "Minha conta não está ligada a uma oficina.");
+    if (!member) throw new HttpError(403, "Conta não ligada a uma oficina.");
     startSession(c, user.id, member.companyId);
     const fullUser = deps.db.get<Parameters<typeof publicUser>[0]>(
       "SELECT id, name, email, password_hash AS passwordHash, avatar, locale, created_at AS createdAt FROM users WHERE id = ?",
@@ -185,7 +184,7 @@ export function createApp(deps: AppDeps) {
       member.companyId,
     );
     if (!fullUser || !company)
-      throw new HttpError(500, "Não consegui entrar na minha oficina.");
+      throw new HttpError(500, "Não foi possível entrar na oficina.");
     return c.json({
       user: publicUser(fullUser),
       company: publicCompany(company),
@@ -207,7 +206,7 @@ export function createApp(deps: AppDeps) {
     if (!deps.mailer.configured)
       throw new HttpError(
         503,
-        "Meu e-mail (SMTP) não está configurado, então não consigo enviar o link de recuperação. Configure SMTP_HOST e SMTP_FROM.",
+        "E-mail (SMTP) não configurado, então o link de recuperação não pode ser enviado. Configure SMTP_HOST e SMTP_FROM.",
       );
     const raw = token("rst");
     deps.db.run(
@@ -246,7 +245,7 @@ export function createApp(deps: AppDeps) {
     if (!row || row.usedAt || row.expiresAt < nowIso())
       throw new HttpError(
         400,
-        "Meu link de recuperação venceu ou já foi usado; peça outro.",
+        "Link de recuperação vencido ou já usado; peça outro.",
       );
     deps.db.tx(() => {
       deps.db.run(
@@ -366,8 +365,7 @@ export function createApp(deps: AppDeps) {
         installments: z.number().int().min(1).max(12),
       })
       .parse(await body(c));
-    if (!isPlan(data.plan))
-      throw new HttpError(400, "Escolha um dos meus planos.");
+    if (!isPlan(data.plan)) throw new HttpError(400, "Escolha um dos planos.");
     const charge = await createCharge(
       deps.db,
       {
@@ -389,8 +387,7 @@ export function createApp(deps: AppDeps) {
 
   app.post("/api/webhooks/stripe", async (c) => {
     const secret = env.STRIPE_WEBHOOK_SECRET ?? "";
-    if (!secret)
-      throw new HttpError(503, "Meu webhook da Stripe não está configurado.");
+    if (!secret) throw new HttpError(503, "Webhook da Stripe não configurado.");
     const payload = await c.req.text();
     if (
       !verifyStripeSignature(
@@ -418,10 +415,7 @@ export function createApp(deps: AppDeps) {
   app.post("/api/webhooks/mercadopago", async (c) => {
     const secret = env.MERCADOPAGO_WEBHOOK_SECRET ?? "";
     if (!secret)
-      throw new HttpError(
-        503,
-        "Meu webhook do Mercado Pago não está configurado.",
-      );
+      throw new HttpError(503, "Webhook do Mercado Pago não configurado.");
     const payload = (await c.req.json().catch(() => ({}))) as {
       id?: string | number;
       type?: string;
@@ -442,8 +436,7 @@ export function createApp(deps: AppDeps) {
       dataId
     ) {
       const tokenMp = deps.paymentEnv.mercadoPagoToken;
-      if (!tokenMp)
-        throw new HttpError(503, "Meu Mercado Pago não está configurado.");
+      if (!tokenMp) throw new HttpError(503, "Mercado Pago não configurado.");
       const res = await deps.fetchFn(
         `https://api.mercadopago.com/v1/payments/${dataId}`,
         {

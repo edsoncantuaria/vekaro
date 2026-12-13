@@ -104,13 +104,13 @@ export function verifyMpSignature(
 export function checkPhoto(value: unknown): string {
   if (value === undefined || value === null || value === "") return "";
   if (typeof value !== "string")
-    throw new HttpError(400, "Minha foto precisa ser uma imagem.");
+    throw new HttpError(400, "A foto precisa ser uma imagem.");
   if (!/^data:image\/(png|jpeg|webp);base64,/.test(value))
-    throw new HttpError(400, "Eu aceito foto em PNG, JPEG ou WebP.");
+    throw new HttpError(400, "Foto aceita em PNG, JPEG ou WebP.");
   if (value.length > 900_000)
     throw new HttpError(
       400,
-      "Minha foto ficou grande demais; eu aceito até cerca de 650 KB.",
+      "A foto ficou grande demais; o limite é cerca de 650 KB.",
     );
   return value;
 }

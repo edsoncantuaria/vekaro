@@ -22,7 +22,7 @@ export const COOKIE = "krevta_session";
 
 export function requireSession(deps: AppDeps, c: Context): Session {
   const raw = getCookie(c, COOKIE);
-  if (!raw) throw new HttpError(401, "Entre na minha oficina para continuar.");
+  if (!raw) throw new HttpError(401, "Entre na oficina para continuar.");
   const row = deps.db.get<{
     userId: string;
     companyId: string;
@@ -32,7 +32,7 @@ export function requireSession(deps: AppDeps, c: Context): Session {
     sha256(raw),
   );
   if (!row || row.expiresAt < new Date().toISOString())
-    throw new HttpError(401, "Minha sessão expirou; entre de novo.");
+    throw new HttpError(401, "Sessão expirada; entre de novo.");
   const user = deps.db.get<User>(
     `SELECT id, name, email, password_hash AS passwordHash, avatar, locale, created_at AS createdAt
      FROM users WHERE id = ?`,
@@ -49,7 +49,7 @@ export function requireSession(deps: AppDeps, c: Context): Session {
     row.userId,
   );
   if (!user || !company || !member)
-    throw new HttpError(401, "Entre na minha oficina para continuar.");
+    throw new HttpError(401, "Entre na oficina para continuar.");
   return { user, company, role: member.role };
 }
 
@@ -72,7 +72,7 @@ export async function body<T>(c: Context): Promise<T> {
   try {
     return (await c.req.json()) as T;
   } catch {
-    throw new HttpError(400, "Não entendi os dados que você me mandou.");
+    throw new HttpError(400, "Dados não entendidos; confira e tente de novo.");
   }
 }
 export function publicUser(u: User) {

@@ -90,8 +90,7 @@ export function orderHelpers(db: Db) {
       orderId,
       companyId,
     );
-    if (!order)
-      throw new HttpError(404, "Não achei essa ordem na minha oficina.");
+    if (!order) throw new HttpError(404, "Ordem não encontrada nesta oficina.");
     return order;
   }
   return { itemsOf, decorate, getOrder };

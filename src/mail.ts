@@ -15,7 +15,7 @@ export function createMailer(env: NodeJS.ProcessEnv = process.env): Mailer {
       async send() {
         throw new HttpError(
           503,
-          "Meu e-mail (SMTP) não está configurado. Configure SMTP_HOST e SMTP_FROM para eu enviar mensagens.",
+          "E-mail (SMTP) não configurado. Configure SMTP_HOST e SMTP_FROM para enviar mensagens.",
         );
       },
     };
