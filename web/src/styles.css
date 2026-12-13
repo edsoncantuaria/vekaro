@@ -483,6 +483,49 @@ th.num {
   padding: 14px 16px;
   border-bottom: 1px solid var(--border);
 }
+.inspector-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--border);
+}
+.inspector-tabs .tab {
+  border: 0;
+  background: transparent;
+  padding: 9px 10px;
+  font-weight: 500;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+}
+.inspector-tabs .tab.active {
+  color: var(--text);
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+.next-step {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  background: var(--surface);
+}
+.next-step-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
 .inspector-body {
   padding: 14px 16px;
   display: grid;
