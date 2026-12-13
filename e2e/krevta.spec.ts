@@ -1,0 +1,149 @@
+import { expect, test } from "@playwright/test";
+
+test("fluxo completo da oficina: cadastro, ordem, aprovação por link, estoque, cobrança e recibo", async ({
+  page,
+  context,
+}) => {
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { name: /Eu abro a ordem/ }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Abrir minha oficina" })
+    .first()
+    .click();
+  await page.getByLabel("Meu nome").fill("Edson Exemplo");
+  await page.getByLabel("Nome da minha oficina").fill("Oficina Exemplo E2E");
+  await page.getByLabel("E-mail").fill("e2e@exemplo.com.br");
+  await page.getByLabel("Minha senha").fill("senha-forte-1");
+  await page
+    .getByRole("button", { name: "Abrir minha oficina" })
+    .last()
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Minhas ordens" }),
+  ).toBeVisible();
+
+  // Cliente
+  await page.getByRole("button", { name: "Meus clientes" }).click();
+  await page.getByRole("button", { name: "Novo cliente" }).click();
+  await page.getByLabel("Nome", { exact: true }).fill("Marina Duarte");
+  await page.getByLabel("Telefone/WhatsApp").fill("21999990000");
+  await page.getByLabel("E-mail").fill("marina@exemplo.com.br");
+  await page.getByRole("button", { name: "Salvar", exact: true }).click();
+  await expect(page.getByText("Marina Duarte")).toBeVisible();
+
+  // Veículo
+  await page.getByRole("button", { name: "Meus veículos" }).click();
+  await page.getByRole("button", { name: "Novo veículo" }).click();
+  await page.getByLabel("Placa").fill("BRA2E19");
+  await page.getByLabel("Marca").fill("Fiat");
+  await page.getByLabel("Modelo").fill("Toro Volcano");
+  await page.getByLabel("Quilometragem").fill("48120");
+  await page.getByRole("button", { name: "Salvar", exact: true }).click();
+  await expect(page.getByText("BRA-2E19")).toBeVisible();
+
+  // Peça
+  await page.getByRole("button", { name: "Meu estoque" }).click();
+  await page.getByRole("button", { name: "Nova peça" }).click();
+  await page
+    .getByLabel("Nome", { exact: true })
+    .fill("Pastilha de freio dianteira");
+  await page.getByLabel("Código/SKU").fill("PF-2210");
+  await page.getByLabel("Estoque", { exact: true }).fill("6");
+  await page.getByLabel("Estoque mínimo").fill("2");
+  await page.getByLabel("Preço de venda (R$)").fill("169,00");
+  await page.getByRole("button", { name: "Salvar", exact: true }).click();
+  await expect(page.getByText("Pastilha de freio dianteira")).toBeVisible();
+
+  // Equipe e box
+  await page.getByRole("button", { name: "Minha equipe e boxes" }).click();
+  await page.getByRole("button", { name: "Novo mecânico" }).click();
+  await page.getByLabel("Nome", { exact: true }).fill("Carlos Mecânico");
+  await page.getByLabel("Especialidade").fill("Freios");
+  await page.getByRole("button", { name: "Salvar", exact: true }).click();
+  await expect(page.getByText("Carlos Mecânico")).toBeVisible();
+  await page.getByRole("button", { name: "Novo box" }).click();
+  await page.getByLabel("Nome", { exact: true }).fill("Box 1");
+  await page.getByRole("button", { name: "Salvar", exact: true }).click();
+  await expect(page.getByText("Box 1")).toBeVisible();
+
+  // Ordem
+  await page.getByRole("button", { name: "Minhas ordens" }).click();
+  await page.getByRole("button", { name: "Nova ordem" }).click();
+  await page
+    .getByLabel("Queixa do cliente")
+    .fill("Freio fazendo barulho ao parar");
+  await page.getByRole("button", { name: "Nova ordem" }).last().click();
+  await expect(page.getByText("Inspetor da ordem")).toBeVisible();
+
+  await page.getByRole("button", { name: "Adicionar mão de obra" }).click();
+  await page.getByLabel("Descrição").fill("Troca das pastilhas e sangria");
+  await page.getByLabel("Preço unitário (R$)").fill("240,00");
+  await page.getByRole("button", { name: "Adicionar item" }).click();
+  await expect(page.getByText("Troca das pastilhas e sangria")).toBeVisible();
+
+  await page.getByRole("button", { name: "Adicionar peça do estoque" }).click();
+  await page.getByLabel("Qtd.").fill("2");
+  await page.getByRole("button", { name: "Adicionar item" }).click();
+  await expect(page.getByText("R$ 578,00").first()).toBeVisible();
+
+  // Orçamento por link público
+  await page
+    .getByRole("button", { name: "Enviar orçamento ao cliente" })
+    .click();
+  await page
+    .getByRole("button", { name: "Enviar orçamento ao cliente" })
+    .last()
+    .click();
+  const link = await page.getByLabel("Copiar meu link").inputValue();
+  expect(link).toContain("/orcamento/");
+  await page.getByRole("button", { name: "Fechar" }).last().click();
+
+  const customerPage = await context.newPage();
+  await customerPage.goto(link);
+  await expect(customerPage.getByText("Seu orçamento")).toBeVisible();
+  await expect(customerPage.getByText("R$ 578,00").first()).toBeVisible();
+  await customerPage
+    .getByRole("button", { name: "Eu aprovo este orçamento" })
+    .click();
+  await expect(customerPage.getByText(/Orçamento aprovado/)).toBeVisible();
+  await customerPage.close();
+
+  await page.reload();
+  await page.getByText("BRA-2E19").first().click();
+  await expect(page.getByText("Aprovada").first()).toBeVisible();
+  await page.getByRole("button", { name: /Começar o serviço/ }).click();
+  await expect(page.getByText("Em execução").first()).toBeVisible();
+
+  // Estoque baixou de 6 para 4
+  await page.getByRole("button", { name: "Meu estoque" }).click();
+  await expect(
+    page.getByRole("cell", { name: "4", exact: true }),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: "Minhas ordens" }).click();
+  await page.getByText("BRA-2E19").first().click();
+  await page.getByRole("button", { name: "Marcar pronta" }).click();
+  await expect(page.getByText("Pronta").first()).toBeVisible();
+
+  // Pagamento parcial + recibo
+  await page
+    .getByRole("button", { name: "Registrar pagamento recebido" })
+    .click();
+  await page.getByLabel("Valor (R$)").fill("289,00");
+  await page.getByRole("button", { name: "Salvar", exact: true }).click();
+  await expect(page.getByText("R$ 289,00").first()).toBeVisible();
+  await page.getByRole("button", { name: "Recibo" }).click();
+  await expect(page.getByText("Recibo de pagamento")).toBeVisible();
+  await expect(page.getByText(/Recebi de/)).toBeVisible();
+  await page.getByRole("button", { name: "Fechar" }).last().click();
+
+  await page.getByRole("button", { name: "Entregar ao cliente" }).click();
+  await expect(page.getByText("Entregue").first()).toBeVisible();
+
+  // Relatório
+  await page.getByRole("button", { name: "Meu relatório do mês" }).click();
+  await expect(page.getByText("Recebido no mês")).toBeVisible();
+  await expect(page.getByText("R$ 289,00").first()).toBeVisible();
+});
