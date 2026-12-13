@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, post, type Company, type Locale, type User } from "./api";
 import { t, type Key } from "./i18n";
-import { Logo, Modal, Select, Toast } from "./components";
+import { Logo, Modal, Toast } from "./components";
+import { LanguagePicker } from "./language-picker";
 import { OrdersPanel } from "./panels-orders";
 import { AgendaPanel } from "./panels-agenda";
 import { CustomersPanel } from "./panels-customers";
@@ -103,21 +104,11 @@ export default function App() {
       }).catch(() => undefined);
   }
   const localeSelect = (
-    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-      <span className="muted locale-label">{t(locale, "myLanguage")}</span>
-      <div style={{ minWidth: 128 }}>
-        <Select
-          ariaLabel={t(locale, "myLanguage")}
-          value={locale}
-          onChange={(v) => changeLocale(v as Locale)}
-          options={[
-            { value: "pt-BR", label: "Português" },
-            { value: "en", label: "English" },
-            { value: "es", label: "Español" },
-          ]}
-        />
-      </div>
-    </div>
+    <LanguagePicker
+      ariaLabel={t(locale, "myLanguage")}
+      value={locale}
+      onChange={(v) => changeLocale(v as Locale)}
+    />
   );
 
   if (quoteToken) return <QuotePage tokenValue={quoteToken} locale={locale} />;
