@@ -1329,7 +1329,7 @@ th.num {
 }
 .select-btn .chev {
   color: var(--muted);
-  font-size: 11px;
+  flex: none;
 }
 .select-menu {
   position: absolute;
@@ -1913,8 +1913,7 @@ button.item-row {
 }
 .lang-chev {
   color: var(--muted, #667085);
-  font-size: 10px;
-  line-height: 1;
+  flex: none;
 }
 .lang-menu {
   position: absolute;

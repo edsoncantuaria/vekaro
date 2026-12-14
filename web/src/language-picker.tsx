@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { StateChevron } from "./components";
 import flagBr from "./assets/flags/br.svg";
 import flagUs from "./assets/flags/us.svg";
 import flagEs from "./assets/flags/es.svg";
@@ -62,9 +63,7 @@ export function LanguagePicker({
           aria-hidden="true"
         />
         <span>{current.code}</span>
-        <span aria-hidden="true" className="lang-chev">
-          ▾
-        </span>
+        <StateChevron open={open} className="lang-chev" />
       </button>
       {open && (
         <div className="lang-menu" role="listbox" aria-label={ariaLabel}>

@@ -1,6 +1,27 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { MorphIcon } from "morphicons/react";
 import type { Locale } from "./api";
 import { statusKey, t } from "./i18n";
+
+/** Chevron de estado (fechado/aberto) com morph de mola; respeita reduced-motion do sistema. */
+export function StateChevron({
+  open,
+  className = "chev",
+}: {
+  open: boolean;
+  className?: string;
+}) {
+  return (
+    <MorphIcon
+      className={className}
+      icon={open ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6"}
+      size={14}
+      strokeWidth={2}
+      reducedMotion="user"
+      aria-hidden="true"
+    />
+  );
+}
 
 export function Logo({ size = 22 }: { size?: number }) {
   return (
@@ -97,9 +118,7 @@ export function Select({
         onClick={() => setOpen(!open)}
       >
         <span>{current?.label ?? value}</span>
-        <span aria-hidden="true" className="chev">
-          ▾
-        </span>
+        <StateChevron open={open} />
       </button>
       {open && (
         <div className="select-menu" role="listbox">
@@ -161,9 +180,7 @@ export function Menu({
           onClick={() => setOpen(!open)}
         >
           {triggerLabel}
-          <span aria-hidden="true" className="chev">
-            ▾
-          </span>
+          <StateChevron open={open} />
         </button>
       ) : (
         <button
@@ -399,6 +416,7 @@ export function DateTimeField({
           type="button"
           className="select-btn"
           aria-label={label}
+          aria-expanded={open}
           onClick={() => setOpen(!open)}
         >
           <span>
@@ -412,9 +430,7 @@ export function DateTimeField({
                 })
               : "—"}
           </span>
-          <span aria-hidden="true" className="chev">
-            ▾
-          </span>
+          <StateChevron open={open} />
         </button>
         {open && (
           <div className="calendar">
