@@ -85,11 +85,15 @@ test("fluxo completo da oficina: cadastro, ordem, aprovação por link, estoque,
     .locator(".main-head")
     .getByRole("button", { name: "Nova ordem" })
     .click();
+  await page.getByRole("button", { name: "Veículo", exact: true }).click();
+  await page.getByRole("option", { name: /BRA-2E19/ }).click();
   await page
     .getByLabel("Queixa do cliente")
     .fill("Freio fazendo barulho ao parar");
-  await page.getByRole("button", { name: "Nova ordem" }).last().click();
-  await expect(page.getByRole("tab", { name: "Resumo" })).toBeVisible();
+  await page.getByRole("button", { name: "Criar ordem" }).click();
+  await expect(
+    page.getByRole("button", { name: "Editar ordem" }),
+  ).toBeVisible();
 
   await page.getByRole("button", { name: "Adicionar item" }).click();
   await page.getByRole("menuitem", { name: "Adicionar mão de obra" }).click();
@@ -112,13 +116,13 @@ test("fluxo completo da oficina: cadastro, ordem, aprovação por link, estoque,
     .click();
   await expect(page.getByText("R$ 578,00").first()).toBeVisible();
 
-  // Aba Ordem: detalhes e salvamento
-  await page.getByRole("tab", { name: "Ordem" }).click();
+  // Editar ordem em modal: detalhes e salvamento
+  await page.getByRole("button", { name: "Editar ordem" }).click();
   await page
     .getByLabel("Diagnóstico")
     .fill("Pastilhas desgastadas; sistema sangrado.");
   await page.getByRole("button", { name: "Salvar ordem" }).click();
-  await page.getByRole("tab", { name: "Resumo" }).click();
+  await expect(page.getByRole("dialog")).toBeHidden();
 
   // Adicionar e remover item pelo menu "…" da linha
   await page.getByRole("button", { name: "Adicionar item" }).click();

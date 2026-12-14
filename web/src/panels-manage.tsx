@@ -12,7 +12,7 @@ import {
   type Locale,
 } from "./api";
 import { t } from "./i18n";
-import { Field, Modal, PhotoField, Select } from "./components";
+import { Field, Modal, PhotoField, Select, type ToastFn } from "./components";
 
 export interface PlanInfo {
   name: string;
@@ -34,9 +34,15 @@ export function PlansGrid({
   current?: string;
   onPick?: (key: string) => void;
 }) {
+  const entries = Object.entries(plans);
+  const currentIdx = entries.findIndex(([key]) => key === current);
+  const primaryKey =
+    currentIdx >= 0
+      ? entries[currentIdx + 1]?.[0]
+      : (entries[1]?.[0] ?? entries[0]?.[0]);
   return (
     <div className="plans-grid">
-      {Object.entries(plans).map(([key, plan]) => (
+      {entries.map(([key, plan]) => (
         <div
           key={key}
           className={key === current ? "plan-card current" : "plan-card"}
@@ -64,7 +70,7 @@ export function PlansGrid({
           {onPick && (
             <button
               type="button"
-              className={key === current ? "btn" : "btn primary"}
+              className={key === primaryKey ? "btn primary" : "btn"}
               onClick={() => onPick(key)}
             >
               {t(locale, "subscribe")}
@@ -267,10 +273,12 @@ function SubscribeModal({
 
 export function ShopPanel({
   locale,
+  toast,
   company,
   onChanged,
 }: {
   locale: Locale;
+  toast: ToastFn;
   company: Company;
   onChanged: () => void;
 }) {
@@ -283,12 +291,11 @@ export function ShopPanel({
     photo: company.photo,
   });
   const [error, setError] = useState("");
-  const [saved, setSaved] = useState(false);
   const set = (k: string, v: string) => setForm({ ...form, [k]: v });
   async function submit() {
     try {
       await put("/api/company", form);
-      setSaved(true);
+      toast(t(locale, "shopSaved"));
       onChanged();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -300,7 +307,6 @@ export function ShopPanel({
         <h1>{t(locale, "shop")}</h1>
       </div>
       {error && <div className="error-box">{error}</div>}
-      {saved && <div className="notice-box">{t(locale, "saveShop")} ✓</div>}
       <div className="panel" style={{ padding: 18, maxWidth: 720 }}>
         {form.photo && (
           <img

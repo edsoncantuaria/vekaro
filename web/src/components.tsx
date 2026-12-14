@@ -503,11 +503,37 @@ export function DateTimeField({
   );
 }
 
-export function Toast({ message }: { message: string }) {
+export interface ToastAction {
+  label: string;
+  onSelect: () => void;
+}
+export type ToastFn = (message: string, action?: ToastAction) => void;
+
+export function Toast({
+  message,
+  action,
+  onDismiss,
+}: {
+  message: string;
+  action?: ToastAction;
+  onDismiss?: () => void;
+}) {
   if (!message) return null;
   return (
     <div className="toast" role="status">
-      {message}
+      <span>{message}</span>
+      {action && (
+        <button
+          type="button"
+          className="toast-action"
+          onClick={() => {
+            action.onSelect();
+            onDismiss?.();
+          }}
+        >
+          {action.label}
+        </button>
+      )}
     </div>
   );
 }

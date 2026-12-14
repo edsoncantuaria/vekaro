@@ -16,6 +16,7 @@ import {
   Select,
   StatusChip,
   Thumb,
+  type ToastFn,
 } from "./components";
 import { Inspector } from "./inspector";
 
@@ -54,13 +55,15 @@ export function OrdersPanel({
   locale,
   toast,
   onChanged,
+  initialStatus = "",
 }: {
   locale: Locale;
-  toast: (m: string) => void;
+  toast: ToastFn;
   onChanged: () => void;
+  initialStatus?: string;
 }) {
   const [orders, setOrders] = useState<Order[]>([]);
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useState(initialStatus);
   const [q, setQ] = useState("");
   const [selectedId, setSelectedId] = useState<string>("");
   const [creating, setCreating] = useState(false);
@@ -248,10 +251,13 @@ function NewOrderModal({
       setVehicles(v.vehicles);
       setMechanics(m.mechanics);
       setBays(b.bays);
-      if (v.vehicles[0]) setVehicleId(v.vehicles[0].id);
     })().catch((e: Error) => setError(e.message));
   }, []);
   async function submit() {
+    if (!vehicleId) {
+      setError(t(locale, "chooseVehicle"));
+      return;
+    }
     try {
       const data = await post<{ order: Order }>("/api/orders", {
         vehicleId,
@@ -277,10 +283,13 @@ function NewOrderModal({
               ariaLabel={t(locale, "vehicle")}
               value={vehicleId}
               onChange={setVehicleId}
-              options={vehicles.map((v) => ({
-                value: v.id,
-                label: `${plateFmt(v.plate)} · ${v.brand} ${v.model} · ${v.customerName}`,
-              }))}
+              options={[
+                { value: "", label: t(locale, "chooseVehicle") },
+                ...vehicles.map((v) => ({
+                  value: v.id,
+                  label: `${plateFmt(v.plate)} · ${v.brand} ${v.model} · ${v.customerName}`,
+                })),
+              ]}
             />
           </Field>
         </div>
@@ -337,7 +346,7 @@ function NewOrderModal({
           className="btn primary"
           onClick={() => void submit()}
         >
-          {t(locale, "newOrder")}
+          {t(locale, "createOrder")}
         </button>
       </div>
     </Modal>

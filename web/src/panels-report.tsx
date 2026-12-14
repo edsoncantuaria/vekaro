@@ -24,7 +24,15 @@ interface Report {
     photo: string;
   }[];
 }
-export function ReportPanel({ locale }: { locale: Locale }) {
+export function ReportPanel({
+  locale,
+  onOpenOrders,
+  onOpenParts,
+}: {
+  locale: Locale;
+  onOpenOrders: (status: string) => void;
+  onOpenParts: () => void;
+}) {
   const now = new Date();
   const [month, setMonth] = useState(
     `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`,
@@ -64,28 +72,28 @@ export function ReportPanel({ locale }: { locale: Locale }) {
       {error && <div className="error-box">{error}</div>}
       {report && (
         <>
-          <div className="metrics">
-            <div className="metric">
-              <div className="label">{t(locale, "received")}</div>
-              <div className="value">{money(report.receivedCents, locale)}</div>
-            </div>
-            <div className="metric">
-              <div className="label">{t(locale, "deliveredWord")}</div>
-              <div className="value">
-                {report.delivered} · {money(report.deliveredCents, locale)}
-              </div>
-            </div>
-            <div className="metric">
-              <div className="label">{t(locale, "ticket")}</div>
-              <div className="value">{money(report.ticketCents, locale)}</div>
-            </div>
-            <div className="metric">
-              <div className="label">{t(locale, "receivable")}</div>
-              <div className="value">
-                {money(report.receivableCents, locale)}
-              </div>
-            </div>
-          </div>
+          <button
+            type="button"
+            className="report-exception"
+            onClick={() => onOpenOrders("")}
+          >
+            <span className="label">{t(locale, "receivable")}</span>
+            <span className="value">
+              {money(report.receivableCents, locale)}
+            </span>
+          </button>
+          <p className="report-line">
+            {t(locale, "received")}:{" "}
+            <strong>{money(report.receivedCents, locale)}</strong>
+            {" · "}
+            {t(locale, "deliveredWord")}:{" "}
+            <strong>
+              {report.delivered} · {money(report.deliveredCents, locale)}
+            </strong>
+            {" · "}
+            {t(locale, "ticket")}:{" "}
+            <strong>{money(report.ticketCents, locale)}</strong>
+          </p>
           <div className="two-col">
             <div className="panel" style={{ padding: 16 }}>
               <h3>{t(locale, "byStatus")}</h3>
@@ -93,11 +101,16 @@ export function ReportPanel({ locale }: { locale: Locale }) {
                 <p className="muted">{t(locale, "empty")}</p>
               ) : (
                 report.byStatus.map((row) => (
-                  <div className="item-row" key={row.status}>
+                  <button
+                    type="button"
+                    className="item-row"
+                    key={row.status}
+                    onClick={() => onOpenOrders(row.status)}
+                  >
                     <StatusChip status={row.status} locale={locale} />
                     <span style={{ flex: 1 }} />
                     <strong>{row.n}</strong>
-                  </div>
+                  </button>
                 ))
               )}
               <p className="muted" style={{ marginTop: 12 }}>
@@ -137,7 +150,12 @@ export function ReportPanel({ locale }: { locale: Locale }) {
                 <p className="muted">{t(locale, "empty")}</p>
               ) : (
                 report.lowStock.map((row) => (
-                  <div className="item-row" key={row.id}>
+                  <button
+                    type="button"
+                    className="item-row"
+                    key={row.id}
+                    onClick={onOpenParts}
+                  >
                     <Thumb src={row.photo} alt={row.name} />
                     <span style={{ flex: 1 }}>
                       {row.name}
@@ -148,7 +166,7 @@ export function ReportPanel({ locale }: { locale: Locale }) {
                     <strong>
                       {row.stock}/{row.minStock}
                     </strong>
-                  </div>
+                  </button>
                 ))
               )}
             </div>

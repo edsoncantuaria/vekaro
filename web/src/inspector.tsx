@@ -14,7 +14,14 @@ import {
   type Order,
 } from "./api";
 import { t } from "./i18n";
-import { Menu, Modal, StatusChip, Thumb, type MenuItem } from "./components";
+import {
+  Menu,
+  Modal,
+  StatusChip,
+  Thumb,
+  type MenuItem,
+  type ToastFn,
+} from "./components";
 import type { Ref } from "./panels-orders";
 import {
   AddItemModal,
@@ -34,14 +41,13 @@ export function Inspector({
 }: {
   order: Order;
   locale: Locale;
-  toast: (m: string) => void;
+  toast: ToastFn;
   onClose: () => void;
   onChanged: () => void;
 }) {
   const [order, setOrder] = useState(initial);
   const [charges, setCharges] = useState<Charge[]>([]);
   const [modal, setModal] = useState<string>("");
-  const [tab, setTab] = useState<"summary" | "order">("summary");
   const [error, setError] = useState("");
   const [mechanics, setMechanics] = useState<Ref[]>([]);
   const [bays, setBays] = useState<Ref[]>([]);
@@ -173,219 +179,203 @@ export function Inspector({
           ×
         </button>
       </div>
-      <div
-        className="inspector-tabs"
-        role="tablist"
-        aria-label={t(locale, "inspector")}
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === "summary"}
-          className={tab === "summary" ? "tab active" : "tab"}
-          onClick={() => setTab("summary")}
-        >
-          {t(locale, "summaryTab")}
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === "order"}
-          className={tab === "order" ? "tab active" : "tab"}
-          onClick={() => setTab("order")}
-        >
-          {t(locale, "orderTab")}
-        </button>
-      </div>
       <div className="inspector-body">
-        {next && (
-          <div className="next-step">
-            <span className="next-step-label">{t(locale, "nextStep")}</span>
-            <button type="button" className="btn primary" onClick={next.run}>
-              {next.label}
+        <div className="next-step">
+          {next && (
+            <>
+              <span className="next-step-label">{t(locale, "nextStep")}</span>
+              <button type="button" className="btn primary" onClick={next.run}>
+                {next.label}
+              </button>
+            </>
+          )}
+          <span style={{ flex: 1 }} />
+          {editable && (
+            <button
+              type="button"
+              className="btn"
+              onClick={() => setModal("edit")}
+            >
+              {t(locale, "editOrder")}
             </button>
-          </div>
-        )}
+          )}
+        </div>
         {error && <div className="error-box">{error}</div>}
-        {tab === "summary" ? (
-          <>
-            {order.decidedBy && (
-              <div className="notice-box">
-                {t(locale, "decidedBy")}: <strong>{order.decidedBy}</strong> ·{" "}
-                {dateFmt(order.decidedAt, locale)}
-              </div>
-            )}
-            <div>
-              <div className="section-head">
-                <h3>
-                  {t(locale, "labor")} + {t(locale, "partsWord")}
-                </h3>
-                {editable && (
-                  <Menu
-                    ariaLabel={t(locale, "addItem")}
-                    triggerLabel={t(locale, "addItem")}
-                    items={[
-                      {
-                        label: t(locale, "addLabor"),
-                        onSelect: () => setModal("labor"),
-                      },
-                      {
-                        label: t(locale, "addPart"),
-                        onSelect: () => setModal("part"),
-                      },
-                    ]}
-                  />
-                )}
-              </div>
-              {order.items.length === 0 ? (
-                <p className="muted">{t(locale, "empty")}</p>
-              ) : (
-                order.items.map((item) => (
-                  <div className="item-row" key={item.id}>
-                    {item.kind === "part" && (
-                      <Thumb
-                        src={item.partPhoto ?? ""}
-                        alt={item.description}
-                      />
-                    )}
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div className="strong">{item.description}</div>
-                      <div className="cell-sub">
-                        {item.kind === "labor"
-                          ? t(locale, "labor")
-                          : t(locale, "part")}{" "}
-                        · {item.qty} × {money(item.unitPriceCents, locale)}
-                      </div>
-                    </div>
-                    <span>
-                      {money(
-                        Math.round(item.qty * item.unitPriceCents),
-                        locale,
-                      )}
-                    </span>
-                    {editable && (
-                      <Menu
-                        ariaLabel={t(locale, "moreActions")}
-                        items={[
-                          {
-                            label: t(locale, "removeItem"),
-                            danger: true,
-                            onSelect: () =>
-                              void act(() =>
-                                del(`/api/orders/${order.id}/items/${item.id}`),
-                              ),
-                          },
-                        ]}
-                      />
-                    )}
-                  </div>
-                ))
+        <>
+          {order.decidedBy && (
+            <div className="notice-box">
+              {t(locale, "decidedBy")}: <strong>{order.decidedBy}</strong> ·{" "}
+              {dateFmt(order.decidedAt, locale)}
+            </div>
+          )}
+          <div>
+            <div className="section-head">
+              <h3>
+                {t(locale, "labor")} + {t(locale, "partsWord")}
+              </h3>
+              {editable && (
+                <Menu
+                  ariaLabel={t(locale, "addItem")}
+                  triggerLabel={t(locale, "addItem")}
+                  items={[
+                    {
+                      label: t(locale, "addLabor"),
+                      onSelect: () => setModal("labor"),
+                    },
+                    {
+                      label: t(locale, "addPart"),
+                      onSelect: () => setModal("part"),
+                    },
+                  ]}
+                />
               )}
-              <div className="totals">
-                <div className="row">
-                  <span>{t(locale, "labor")}</span>
-                  <span>{money(order.laborCents, locale)}</span>
-                </div>
-                <div className="row">
-                  <span>{t(locale, "partsWord")}</span>
-                  <span>{money(order.partsCents, locale)}</span>
-                </div>
-                {order.discountCents > 0 && (
-                  <div className="row">
-                    <span>{t(locale, "discount")}</span>
-                    <span>−{money(order.discountCents, locale)}</span>
+            </div>
+            {order.items.length === 0 ? (
+              <p className="muted">{t(locale, "empty")}</p>
+            ) : (
+              order.items.map((item) => (
+                <div className="item-row" key={item.id}>
+                  {item.kind === "part" && (
+                    <Thumb src={item.partPhoto ?? ""} alt={item.description} />
+                  )}
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div className="strong">{item.description}</div>
+                    <div className="cell-sub">
+                      {item.kind === "labor"
+                        ? t(locale, "labor")
+                        : t(locale, "part")}{" "}
+                      · {item.qty} × {money(item.unitPriceCents, locale)}
+                    </div>
                   </div>
-                )}
-                <div className="row grand">
-                  <span>{t(locale, "total")}</span>
-                  <span>{money(order.totalCents, locale)}</span>
+                  <span>
+                    {money(Math.round(item.qty * item.unitPriceCents), locale)}
+                  </span>
+                  {editable && (
+                    <Menu
+                      ariaLabel={t(locale, "moreActions")}
+                      items={[
+                        {
+                          label: t(locale, "removeItem"),
+                          danger: true,
+                          onSelect: () =>
+                            void act(() =>
+                              del(`/api/orders/${order.id}/items/${item.id}`),
+                            ),
+                        },
+                      ]}
+                    />
+                  )}
                 </div>
+              ))
+            )}
+            <div className="totals">
+              <div className="row">
+                <span>{t(locale, "labor")}</span>
+                <span>{money(order.laborCents, locale)}</span>
+              </div>
+              <div className="row">
+                <span>{t(locale, "partsWord")}</span>
+                <span>{money(order.partsCents, locale)}</span>
+              </div>
+              {order.discountCents > 0 && (
                 <div className="row">
-                  <span>{t(locale, "paid")}</span>
-                  <span>{money(order.paidCents, locale)}</span>
+                  <span>{t(locale, "discount")}</span>
+                  <span>−{money(order.discountCents, locale)}</span>
                 </div>
-                <div className="row">
-                  <span>{t(locale, "balance")}</span>
-                  <span>{money(order.balanceCents, locale)}</span>
-                </div>
+              )}
+              <div className="row grand">
+                <span>{t(locale, "total")}</span>
+                <span>{money(order.totalCents, locale)}</span>
+              </div>
+              <div className="row">
+                <span>{t(locale, "paid")}</span>
+                <span>{money(order.paidCents, locale)}</span>
+              </div>
+              <div className="row">
+                <span>{t(locale, "balance")}</span>
+                <span>{money(order.balanceCents, locale)}</span>
               </div>
             </div>
+          </div>
 
-            {order.balanceCents > 0 &&
-              !["cancelled", "rejected"].includes(order.status) && (
-                <div className="actions-row">
-                  {order.status !== "delivered" && (
-                    <button
-                      type="button"
-                      className="btn"
-                      onClick={() => setModal("payment")}
-                    >
-                      {t(locale, "registerPayment")}
-                    </button>
-                  )}
+          {order.balanceCents > 0 &&
+            !["cancelled", "rejected"].includes(order.status) && (
+              <div className="actions-row">
+                {order.status !== "delivered" && (
                   <button
                     type="button"
                     className="btn"
-                    onClick={() => setModal("charge")}
+                    onClick={() => setModal("payment")}
                   >
-                    {t(locale, "charge")}
+                    {t(locale, "registerPayment")}
                   </button>
-                </div>
-              )}
-
-            {charges.length > 0 && (
-              <div>
-                <h3>{t(locale, "charges")}</h3>
-                {charges.map((charge) => (
-                  <div className="item-row" key={charge.id}>
-                    <div style={{ flex: 1 }}>
-                      <div className="strong">
-                        {money(charge.amountCents, locale)}
-                      </div>
-                      <div className="cell-sub">
-                        {charge.provider}
-                        {charge.method
-                          ? ` · ${t(locale, charge.method as never)}`
-                          : ""}{" "}
-                        · {charge.installments}x ·{" "}
-                        {charge.status === "paid"
-                          ? t(locale, "paidStatus")
-                          : t(locale, "pending")}
-                      </div>
-                      {charge.pixCode && charge.status !== "paid" && (
-                        <div
-                          className="cell-sub"
-                          style={{ wordBreak: "break-all" }}
-                        >
-                          {t(locale, "pixCode")}: {charge.pixCode}
-                        </div>
-                      )}
-                    </div>
-                    {charge.checkoutUrl && charge.status !== "paid" && (
-                      <a
-                        className="btn small"
-                        href={charge.checkoutUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        {t(locale, "openCheckout")}
-                      </a>
-                    )}
-                    {charge.status === "paid" && (
-                      <button
-                        type="button"
-                        className="btn small"
-                        onClick={() => setModal(`receipt:${charge.id}`)}
-                      >
-                        {t(locale, "receipt")}
-                      </button>
-                    )}
-                  </div>
-                ))}
+                )}
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => setModal("charge")}
+                >
+                  {t(locale, "charge")}
+                </button>
               </div>
             )}
-          </>
-        ) : (
+
+          {charges.length > 0 && (
+            <div>
+              <h3>{t(locale, "charges")}</h3>
+              {charges.map((charge) => (
+                <div className="item-row" key={charge.id}>
+                  <div style={{ flex: 1 }}>
+                    <div className="strong">
+                      {money(charge.amountCents, locale)}
+                    </div>
+                    <div className="cell-sub">
+                      {charge.provider}
+                      {charge.method
+                        ? ` · ${t(locale, charge.method as never)}`
+                        : ""}{" "}
+                      · {charge.installments}x ·{" "}
+                      {charge.status === "paid"
+                        ? t(locale, "paidStatus")
+                        : t(locale, "pending")}
+                    </div>
+                    {charge.pixCode && charge.status !== "paid" && (
+                      <div
+                        className="cell-sub"
+                        style={{ wordBreak: "break-all" }}
+                      >
+                        {t(locale, "pixCode")}: {charge.pixCode}
+                      </div>
+                    )}
+                  </div>
+                  {charge.checkoutUrl && charge.status !== "paid" && (
+                    <a
+                      className="btn small"
+                      href={charge.checkoutUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {t(locale, "openCheckout")}
+                    </a>
+                  )}
+                  {charge.status === "paid" && (
+                    <button
+                      type="button"
+                      className="btn small"
+                      onClick={() => setModal(`receipt:${charge.id}`)}
+                    >
+                      {t(locale, "receipt")}
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </>
+      </div>
+
+      {modal === "edit" && (
+        <Modal title={t(locale, "editOrder")} onClose={() => setModal("")}>
           <OrderForm
             form={form}
             setForm={setForm}
@@ -393,8 +383,8 @@ export function Inspector({
             bays={bays}
             locale={locale}
             onSave={() =>
-              void act(() =>
-                put(`/api/orders/${order.id}`, {
+              void act(async () => {
+                await put(`/api/orders/${order.id}`, {
                   mechanicId: form.mechanicId || null,
                   bayId: form.bayId || null,
                   complaint: form.complaint,
@@ -405,13 +395,13 @@ export function Inspector({
                     ? new Date(form.promisedAt).toISOString()
                     : "",
                   scheduledAt: order.scheduledAt,
-                }),
-              )
+                });
+                setModal("");
+              })
             }
           />
-        )}
-      </div>
-
+        </Modal>
+      )}
       {(modal === "labor" || modal === "part") && (
         <AddItemModal
           kind={modal}

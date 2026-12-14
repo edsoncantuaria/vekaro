@@ -1494,6 +1494,55 @@ th.num {
   z-index: 80;
   max-width: min(92vw, 560px);
   text-align: center;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.toast-action {
+  background: none;
+  border: none;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 2px 0;
+  white-space: nowrap;
+}
+.report-exception {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  margin-bottom: 10px;
+}
+.report-exception .value {
+  font-size: 22px;
+  font-weight: 700;
+}
+.report-line {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 0 0 16px;
+}
+button.item-row {
+  width: 100%;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 .error-box {
   border: 1px solid var(--border);

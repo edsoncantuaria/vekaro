@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, post, type Company, type Locale, type User } from "./api";
 import { t, type Key } from "./i18n";
-import { Logo, Modal, Toast } from "./components";
+import { Logo, Modal, Toast, type ToastAction } from "./components";
 import { LanguagePicker } from "./language-picker";
 import { OrdersPanel } from "./panels-orders";
 import { AgendaPanel } from "./panels-agenda";
@@ -64,6 +64,8 @@ export default function App() {
     "" | "login" | "register" | "forgot" | "reset"
   >("");
   const [toastMsg, setToastMsg] = useState("");
+  const [toastAction, setToastAction] = useState<ToastAction | undefined>();
+  const [ordersStatus, setOrdersStatus] = useState("");
   const [moreOpen, setMoreOpen] = useState(false);
   const quoteToken = window.location.pathname.startsWith("/orcamento/")
     ? decodeURIComponent(window.location.pathname.slice("/orcamento/".length))
@@ -71,9 +73,13 @@ export default function App() {
   const resetToken =
     new URLSearchParams(window.location.search).get("reset") ?? "";
 
-  const toast = useCallback((m: string) => {
+  const toast = useCallback((m: string, action?: ToastAction) => {
     setToastMsg(m);
-    window.setTimeout(() => setToastMsg(""), 4200);
+    setToastAction(action);
+    window.setTimeout(() => {
+      setToastMsg("");
+      setToastAction(undefined);
+    }, 6000);
   }, []);
 
   const loadBoot = useCallback(async () => {
@@ -137,7 +143,14 @@ export default function App() {
             }}
           />
         )}
-        <Toast message={toastMsg} />
+        <Toast
+          message={toastMsg}
+          action={toastAction}
+          onDismiss={() => {
+            setToastMsg("");
+            setToastAction(undefined);
+          }}
+        />
       </>
     );
   }
@@ -199,8 +212,10 @@ export default function App() {
       <main className="main">
         {view === "orders" && (
           <OrdersPanel
+            key={ordersStatus}
             locale={locale}
             toast={toast}
+            initialStatus={ordersStatus}
             onChanged={() => void loadBoot()}
           />
         )}
@@ -209,7 +224,16 @@ export default function App() {
         {view === "vehicles" && <VehiclesPanel locale={locale} />}
         {view === "parts" && <PartsPanel locale={locale} />}
         {view === "team" && <TeamPanel locale={locale} />}
-        {view === "report" && <ReportPanel locale={locale} />}
+        {view === "report" && (
+          <ReportPanel
+            locale={locale}
+            onOpenOrders={(status) => {
+              setOrdersStatus(status);
+              setView("orders");
+            }}
+            onOpenParts={() => setView("parts")}
+          />
+        )}
         {view === "plan" && (
           <PlanPanel
             locale={locale}
@@ -222,6 +246,7 @@ export default function App() {
         {view === "shop" && (
           <ShopPanel
             locale={locale}
+            toast={toast}
             company={boot.company}
             onChanged={() => void loadBoot()}
           />
@@ -277,7 +302,14 @@ export default function App() {
           </div>
         </Modal>
       )}
-      <Toast message={toastMsg} />
+      <Toast
+        message={toastMsg}
+        action={toastAction}
+        onDismiss={() => {
+          setToastMsg("");
+          setToastAction(undefined);
+        }}
+      />
     </div>
   );
 }

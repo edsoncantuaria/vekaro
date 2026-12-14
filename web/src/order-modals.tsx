@@ -10,7 +10,7 @@ import {
   type Order,
 } from "./api";
 import { t } from "./i18n";
-import { Field, Modal, Select } from "./components";
+import { Field, Modal, Select, type ToastFn } from "./components";
 import type { PartRef } from "./panels-orders";
 
 export function AddItemModal({
@@ -137,7 +137,7 @@ export function QuoteModal({
 }: {
   order: Order;
   locale: Locale;
-  toast: (m: string) => void;
+  toast: ToastFn;
   onClose: () => void;
   onDone: () => void;
 }) {
@@ -151,6 +151,10 @@ export function QuoteModal({
         { sendEmail },
       );
       setUrl(data.url);
+      toast(t(locale, "quoteSent"), {
+        label: t(locale, "viewQuote"),
+        onSelect: () => window.open(data.url, "_blank", "noreferrer"),
+      });
       onDone();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
