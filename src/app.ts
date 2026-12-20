@@ -70,7 +70,7 @@ export function createApp(deps: AppDeps) {
     return c.json({ error: "Algo falhou; tente de novo." }, 500);
   });
 
-  app.get("/api/health", (c) => c.json({ ok: true, app: "krevta" }));
+  app.get("/api/health", (c) => c.json({ ok: true, app: "vekaro" }));
   app.get("/api/plans", (c) => c.json({ plans: PLANS }));
 
   function startSession(
@@ -219,7 +219,7 @@ export function createApp(deps: AppDeps) {
     const url = `${deps.paymentEnv.appUrl}/?reset=${raw}`;
     await deps.mailer.send(
       data.email.toLowerCase(),
-      "Recupere a sua senha da Krevta",
+      "Recupere a sua senha da Vekaro",
       `Olá, ${user.name}. Você pediu para recuperar a sua senha.\n\nAbra este link em até 1 hora e escolha uma senha nova:\n${url}\n\nSe não foi você, ignore esta mensagem.`,
     );
     return c.json({ ok: true });
@@ -373,7 +373,7 @@ export function createApp(deps: AppDeps) {
         companyName: s.company.name,
         purpose: "plan",
         refId: data.plan,
-        title: `Krevta ${PLANS[data.plan].name}`,
+        title: `Vekaro ${PLANS[data.plan].name}`,
         provider: data.provider,
         amountCents: data.amountCents,
         installments: data.installments,
@@ -465,7 +465,7 @@ export function createApp(deps: AppDeps) {
     app.use("/assets/*", serveStatic({ root: deps.staticDir }));
     app.get("*", (c) => {
       const index = join(deps.staticDir as string, "index.html");
-      if (!existsSync(index)) return c.text("Krevta", 200);
+      if (!existsSync(index)) return c.text("Vekaro", 200);
       return c.html(readFileSync(index, "utf8"));
     });
   }

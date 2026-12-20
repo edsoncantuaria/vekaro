@@ -1,9 +1,9 @@
-# Krevta
+# Vekaro
 
-Taller mecánico en Krevta: clientes, vehículos con foto y patente, órdenes de servicio con mano de obra y piezas, presupuesto que el cliente aprueba por un enlace público firmado, stock de piezas con descuento automático, agenda de boxes y mecánicos, cobro de 1 a 12 cuotas (pago parcial aceptado) y recibo.
+Taller mecánico en Vekaro: clientes, vehículos con foto y patente, órdenes de servicio con mano de obra y piezas, presupuesto que el cliente aprueba por un enlace público firmado, stock de piezas con descuento automático, agenda de boxes y mecánicos, cobro de 1 a 12 cuotas (pago parcial aceptado) y recibo.
 
-![Planta del patio en la landing de Krevta](capturas/landing-1440.png)
-![Landing de Krevta en el celular](capturas/landing-390.png)
+![Planta del patio en la landing de Vekaro](capturas/landing-1440.png)
+![Landing de Vekaro en el celular](capturas/landing-390.png)
 ![Órdenes con el inspector de la orden](capturas/ordens-1440.png)
 ![Órdenes en el celular](capturas/ordens-390.png)
 
@@ -31,7 +31,7 @@ npm run build
 npm start          # http://localhost:4173
 ```
 
-La configuración viene de variables de entorno (vea `.env.example`): `PORT`, `APP_URL`, `KREVTA_DB`, `APP_SECRET`, SMTP (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`) para recuperación de contraseña y e-mail del presupuesto, y proveedores de pago (`PIX_KEY`, `PIX_CITY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `MERCADOPAGO_ACCESS_TOKEN`, `MERCADOPAGO_WEBHOOK_SECRET`). Sin SMTP o sin proveedor, la acción afectada falla con un error claro que nombra la variable que falta — nada se simula.
+La configuración viene de variables de entorno (vea `.env.example`): `PORT`, `APP_URL`, `VEKARO_DB`, `APP_SECRET`, SMTP (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`) para recuperación de contraseña y e-mail del presupuesto, y proveedores de pago (`PIX_KEY`, `PIX_CITY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `MERCADOPAGO_ACCESS_TOKEN`, `MERCADOPAGO_WEBHOOK_SECRET`). Sin SMTP o sin proveedor, la acción afectada falla con un error claro que nombra la variable que falta — nada se simula.
 
 ## Cómo verificar
 

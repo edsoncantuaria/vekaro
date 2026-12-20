@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { MorphIcon } from "morphicons/react";
+import { ChevronDown, Wrench } from "lucide-react";
 import type { Locale } from "./api";
 import { statusKey, t } from "./i18n";
 
-/** Chevron de estado (fechado/aberto) com morph de mola; respeita reduced-motion do sistema. */
 export function StateChevron({
   open,
   className = "chev",
@@ -12,42 +11,27 @@ export function StateChevron({
   className?: string;
 }) {
   return (
-    <MorphIcon
+    <ChevronDown
       className={className}
-      icon={open ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6"}
       size={14}
       strokeWidth={2}
-      reducedMotion="user"
       aria-hidden="true"
+      style={{
+        transform: open ? "rotate(180deg)" : undefined,
+        transition: "transform 160ms ease",
+      }}
     />
   );
 }
 
 export function Logo({ size = 22 }: { size?: number }) {
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
+    <Wrench
+      size={size}
+      strokeWidth={1.8}
       aria-hidden="true"
       className="logo-mark"
-    >
-      <path
-        d="M12 2.5 20.2 7.2v9.6L12 21.5 3.8 16.8V7.2Z"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinejoin="round"
-      />
-      <circle
-        cx="12"
-        cy="12"
-        r="3.4"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-      />
-    </svg>
+    />
   );
 }
 

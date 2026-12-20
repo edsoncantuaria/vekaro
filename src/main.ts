@@ -7,7 +7,7 @@ import { createMailer } from "./mail.js";
 import { paymentEnvFrom } from "./payments.js";
 
 const port = Number(process.env.PORT ?? 4173);
-const db = new Db(process.env.KREVTA_DB ?? "data/krevta.db");
+const db = new Db(process.env.VEKARO_DB ?? "data/vekaro.db");
 const staticDir = join(
   dirname(fileURLToPath(import.meta.url)),
   "..",
@@ -21,5 +21,5 @@ const app = createApp({
   staticDir,
 });
 serve({ fetch: app.fetch, port }, (info) => {
-  process.stdout.write(`Krevta ouvindo em http://localhost:${info.port}\n`);
+  process.stdout.write(`Vekaro ouvindo em http://localhost:${info.port}\n`);
 });

@@ -38,7 +38,7 @@ test("fluxo completo da oficina: cadastro, ordem, aprovação por link, estoque,
     .locator(".main-head")
     .getByRole("button", { name: "Novo veículo" })
     .click();
-  await page.getByLabel("Placa").fill("BRA2E19");
+  await page.getByLabel("Placa", { exact: true }).fill("BRA2E19");
   await page.getByLabel("Marca").fill("Fiat");
   await page.getByLabel("Modelo").fill("Toro Volcano");
   await page.getByLabel("Quilometragem").fill("48120");
@@ -62,7 +62,8 @@ test("fluxo completo da oficina: cadastro, ordem, aprovação por link, estoque,
   await expect(page.getByText("Pastilha de freio dianteira")).toBeVisible();
 
   // Equipe e box
-  await page.getByRole("button", { name: "Equipe e boxes" }).click();
+  await page.getByRole("button", { name: "Gestão" }).click();
+  await page.getByRole("menuitem", { name: "Equipe e boxes" }).click();
   await page
     .locator(".main-head")
     .getByRole("button", { name: "Novo mecânico" })
@@ -82,7 +83,7 @@ test("fluxo completo da oficina: cadastro, ordem, aprovação por link, estoque,
   // Ordem
   await page.getByRole("button", { name: "Ordens" }).click();
   await page
-    .locator(".main-head")
+    .getByRole("banner")
     .getByRole("button", { name: "Nova ordem" })
     .click();
   await page.getByRole("button", { name: "Veículo", exact: true }).click();
@@ -196,7 +197,8 @@ test("fluxo completo da oficina: cadastro, ordem, aprovação por link, estoque,
   await expect(page.getByText("Entregue").first()).toBeVisible();
 
   // Relatório
-  await page.getByRole("button", { name: "Relatório do mês" }).click();
+  await page.getByRole("button", { name: "Gestão" }).click();
+  await page.getByRole("menuitem", { name: "Relatório do mês" }).click();
   await expect(page.getByText("Recebido no mês")).toBeVisible();
   await expect(page.getByText("R$ 289,00").first()).toBeVisible();
 });

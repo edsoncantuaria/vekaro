@@ -1,9 +1,9 @@
-# Krevta
+# Vekaro
 
-Oficina mecânica na Krevta: clientes, veículos com foto e placa, ordens de serviço com mão de obra e peças, orçamento que o cliente aprova por link público assinado, estoque de peças com baixa automática, agenda de boxes e mecânicos, cobrança de 1 a 12x (pagamento parcial aceito) e recibo.
+Oficina mecânica na Vekaro: clientes, veículos com foto e placa, ordens de serviço com mão de obra e peças, orçamento que o cliente aprova por link público assinado, estoque de peças com baixa automática, agenda de boxes e mecânicos, cobrança de 1 a 12x (pagamento parcial aceito) e recibo.
 
-![Planta do pátio na landing da Krevta](capturas/landing-1440.png)
-![Landing da Krevta no celular](capturas/landing-390.png)
+![Planta do pátio na landing da Vekaro](capturas/landing-1440.png)
+![Landing da Vekaro no celular](capturas/landing-390.png)
 ![Ordens com o inspetor da ordem](capturas/ordens-1440.png)
 ![Ordens no celular](capturas/ordens-390.png)
 
@@ -31,7 +31,7 @@ npm run build
 npm start          # http://localhost:4173
 ```
 
-A configuração vem de variáveis de ambiente (veja `.env.example`): `PORT`, `APP_URL`, `KREVTA_DB`, `APP_SECRET`, SMTP (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`) para recuperação de senha e e-mail do orçamento, e provedores de pagamento (`PIX_KEY`, `PIX_CITY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `MERCADOPAGO_ACCESS_TOKEN`, `MERCADOPAGO_WEBHOOK_SECRET`). Sem SMTP ou sem provedor, a ação afetada falha com erro claro nomeando a variável que falta — nada é simulado.
+A configuração vem de variáveis de ambiente (veja `.env.example`): `PORT`, `APP_URL`, `VEKARO_DB`, `APP_SECRET`, SMTP (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`) para recuperação de senha e e-mail do orçamento, e provedores de pagamento (`PIX_KEY`, `PIX_CITY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `MERCADOPAGO_ACCESS_TOKEN`, `MERCADOPAGO_WEBHOOK_SECRET`). Sem SMTP ou sem provedor, a ação afetada falha com erro claro nomeando a variável que falta — nada é simulado.
 
 ## Como conferir
 

@@ -4,16 +4,16 @@ import { mkdirSync, rmSync } from "node:fs";
 
 const PORT = 4184;
 const BASE = `http://127.0.0.1:${PORT}`;
-rmSync("/tmp/krevta-shots.db", { force: true });
-rmSync("/tmp/krevta-shots.db-wal", { force: true });
-rmSync("/tmp/krevta-shots.db-shm", { force: true });
+rmSync("/tmp/vekaro-shots.db", { force: true });
+rmSync("/tmp/vekaro-shots.db-wal", { force: true });
+rmSync("/tmp/vekaro-shots.db-shm", { force: true });
 mkdirSync("capturas", { recursive: true });
 
 const server = spawn("node", ["dist/main.js"], {
   env: {
     ...process.env,
     PORT: String(PORT),
-    KREVTA_DB: "/tmp/krevta-shots.db",
+    VEKARO_DB: "/tmp/vekaro-shots.db",
     PIX_KEY: "oficina@exemplo.com.br",
     APP_URL: BASE,
   },
@@ -81,7 +81,7 @@ try {
 
   await api("/api/auth/register", {
     name: "Edson Exemplo",
-    email: "capturas@krevta.example.com",
+    email: "capturas@vekaro.example.com",
     password: "senha-capturas-1",
     companyName: "Oficina Exemplo",
     locale: "pt-BR",
@@ -329,7 +329,7 @@ try {
       .getByRole("button", { name: "Entrar na oficina" })
       .first()
       .click();
-    await page.getByLabel("E-mail").fill("capturas@krevta.example.com");
+    await page.getByLabel("E-mail").fill("capturas@vekaro.example.com");
     await page.getByLabel("Senha").fill("senha-capturas-1");
     await page
       .getByRole("button", { name: "Entrar na oficina" })
@@ -368,7 +368,8 @@ try {
   });
   await shot("relatorio", 1440, 900, async (page) => {
     await login(page);
-    await page.getByRole("button", { name: "Relatório do mês" }).click();
+    await page.getByRole("button", { name: "Gestão" }).click();
+    await page.getByRole("menuitem", { name: "Relatório do mês" }).click();
     await page.getByText("Recebido no mês").waitFor();
   });
   await shot("orcamento", 390, 844, async (page) => {

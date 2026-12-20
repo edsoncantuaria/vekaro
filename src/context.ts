@@ -18,7 +18,7 @@ export interface Session {
   company: Company;
   role: string;
 }
-export const COOKIE = "krevta_session";
+export const COOKIE = "vekaro_session";
 
 export function requireSession(deps: AppDeps, c: Context): Session {
   const raw = getCookie(c, COOKIE);

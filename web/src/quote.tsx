@@ -71,7 +71,7 @@ export function QuotePage({
       <div className="center-card wide">
         <div className="brand" style={{ marginBottom: 16 }}>
           <Logo />
-          Krevta
+          Vekaro
         </div>
         {error && <div className="error-box">{error}</div>}
         {!data && !error && <p>{t(locale, "loading")}</p>}

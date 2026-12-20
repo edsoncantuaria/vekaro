@@ -9,7 +9,7 @@ export const es: Record<Key, string> = {
     "Del ingreso del vehículo al recibo: presupuesto por enlace, descuento de stock y cobro en 1–12 cuotas.",
   heroTipLabel: "Detalles del flujo",
   heroTipBody:
-    "En Krevta, clientes y vehículos se registran con foto y patente, el presupuesto se envía por enlace firmado sin crear cuenta, iniciar el servicio descuenta piezas del stock y el cobro acepta pagos parciales con recibo imprimible.",
+    "En Vekaro, clientes y vehículos se registran con foto y patente, el presupuesto se envía por enlace firmado sin crear cuenta, iniciar el servicio descuenta piezas del stock y el cobro acepta pagos parciales con recibo imprimible.",
   start: "Abrir taller",
   enter: "Entrar al taller",
   yardHeading: "Planta del patio",
@@ -33,7 +33,7 @@ export const es: Record<Key, string> = {
   box4Short: "Cobro total o parcial en 1–12 cuotas y recibo al entregar.",
   box4Detail: "Efectivo, tarjeta, Pix o checkout con webhook firmado.",
   plansLead: "Capacidad del patio según el volumen mensual de órdenes.",
-  how: "Cómo funciona Krevta",
+  how: "Cómo funciona Vekaro",
   step1t: "Recibir el vehículo",
   step1b:
     "Cliente, patente, foto, kilometraje y la queja entran en la orden en minutos.",
@@ -194,7 +194,7 @@ export const es: Record<Key, string> = {
   facade: "Foto de la fachada",
   saveShop: "Guardar taller",
   loginTitle: "Entrar al taller",
-  registerTitle: "Abrir taller en Krevta",
+  registerTitle: "Abrir taller en Vekaro",
   yourName: "Nombre",
   password: "Contraseña",
   forgot: "Recuperar contraseña",

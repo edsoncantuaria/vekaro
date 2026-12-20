@@ -139,7 +139,7 @@ export function Landing({
           <span className="yard-seal" aria-hidden="true">
             <Logo size={18} />
           </span>
-          <span className="yard-wordmark">KREVTA</span>
+          <span className="yard-wordmark">VEKARO</span>
         </span>
         <span className="spacer" />
         <div className="yard-top-actions">
@@ -244,7 +244,7 @@ export function Landing({
             <div className="plate-carrier">
               <div className="license-plate">
                 <div className="plate-band">
-                  <span>KREVTA</span>
+                  <span>VEKARO</span>
                   <span>
                     {t(locale, "boxWord")} {currentBay.num} · #{currentCar.n}
                   </span>
@@ -387,7 +387,7 @@ export function Landing({
           <span className="yard-seal" aria-hidden="true">
             <Logo size={16} />
           </span>
-          <span className="yard-wordmark">KREVTA</span>
+          <span className="yard-wordmark">VEKARO</span>
         </span>
         <span className="yard-foot-tag">{t(locale, "tagline")}</span>
       </footer>

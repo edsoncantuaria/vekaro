@@ -1,9 +1,9 @@
-# Krevta
+# Vekaro
 
-Auto repair shop in Krevta: customers, vehicles with photo and plate, work orders with labor and parts, quotes the customer approves through a signed public link, parts stock with automatic deduction, bay and mechanic scheduling, charging in 1–12 installments (partial amounts allowed) and receipts.
+Auto repair shop in Vekaro: customers, vehicles with photo and plate, work orders with labor and parts, quotes the customer approves through a signed public link, parts stock with automatic deduction, bay and mechanic scheduling, charging in 1–12 installments (partial amounts allowed) and receipts.
 
-![Krevta shop floor landing](capturas/landing-1440.png)
-![Krevta mobile landing](capturas/landing-390.png)
+![Vekaro shop floor landing](capturas/landing-1440.png)
+![Vekaro mobile landing](capturas/landing-390.png)
 ![Orders with the order inspector](capturas/ordens-1440.png)
 ![Orders on mobile](capturas/ordens-390.png)
 
@@ -31,7 +31,16 @@ npm run build
 npm start          # http://localhost:4173
 ```
 
-Configuration comes from environment variables (see `.env.example`): `PORT`, `APP_URL`, `KREVTA_DB`, `APP_SECRET`, SMTP (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`) for password recovery and quote e-mail, and payment providers (`PIX_KEY`, `PIX_CITY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `MERCADOPAGO_ACCESS_TOKEN`, `MERCADOPAGO_WEBHOOK_SECRET`). Without SMTP or a provider, the affected action fails with a clear error naming the missing variable — nothing is simulated.
+Configuration comes from environment variables (see `.env.example`): `PORT`, `APP_URL`, `VEKARO_DB`, `APP_SECRET`, SMTP (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`) for password recovery and quote e-mail, and payment providers (`PIX_KEY`, `PIX_CITY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `MERCADOPAGO_ACCESS_TOKEN`, `MERCADOPAGO_WEBHOOK_SECRET`). Without SMTP or a provider, the affected action fails with a clear error naming the missing variable — nothing is simulated.
+
+## Deploy
+
+One Node process (`npm run build && npm start`) behind a reverse proxy with
+HTTPS. Set `APP_URL` to the public origin, `APP_SECRET` to a long random
+value, `VEKARO_DB` to a persistent volume path, and the SMTP/payment
+variables for the providers in use. Register the Stripe and Mercado Pago
+webhook endpoints against the public origin. Back up the SQLite file on the
+volume.
 
 ## Verify
 

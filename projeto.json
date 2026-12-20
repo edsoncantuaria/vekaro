@@ -1,30 +1,26 @@
 {
-  "nome": "Krevta",
-  "slug": "krevta",
+  "nome": "Vekaro",
+  "slug": "vekaro",
   "descricao": "Oficina mecânica: clientes, veículos com foto e placa, ordens de serviço, orçamento aprovado pelo cliente por link assinado, estoque de peças com baixa automática, agenda de boxes e mecânicos, cobrança 1-12x parcial e recibo.",
   "paleta": [
-    "#141B26 campo asfalto profundo",
-    "#1A2230 pista e box no asfalto",
-    "#222D3F box ativo",
-    "#F8FAFC branco de placa",
-    "#1E40AF faixa superior azul da placa",
-    "#7C3AED violeta acao primaria",
-    "#A78BFA violeta demarcacao de box no asfalto",
-    "#F4F6F9 fundo claro do app",
-    "#FFFFFF superficie do app",
-    "#141B26 tinta no app"
+    "#F7F8FA fundo",
+    "#FFFFFF superficie/navbar",
+    "#E3E6EA borda fina",
+    "#1A1D21 texto e botao primario",
+    "#5F6B7A texto secundario",
+    "#6D28D9 acento violeta fino"
   ],
-  "fontes": ["Saira", "Inter"],
-  "forma": "placa de veiculo (retangulo branco, faixa superior azul, caracteres condensados espacados) e boxes demarcados no asfalto com numero pintado no chao",
-  "navegacao": "planta do patio com 4 boxes numerados na landing (empilhados em coluna no celular) e sidebar asfalto grafite com selo de placa e demarcacao violeta no app logado, barra inferior asfalto no celular",
+  "fontes": [
+    "Inter"
+  ],
+  "forma": "placa de veiculo como prova na landing clara; boxes numerados em superficie branca",
+  "navegacao": "navbar branca superior com busca por placa, CTA Nova ordem, menu Gestao e conta; barra inferior branca no celular",
   "anti_padrao": [
-    "hero em 2 colunas com screenshot",
-    "grade de cards iguais",
-    "fundo clarinho enterprise generico",
-    "filete de 2px como unica identidade",
-    "ficha de papel quente ou carimbo vermelho da Bancada",
-    "trocar tudo para Inter generico"
+    "sidebar saturada",
+    "landing escura decorativa",
+    "fonte display pesada",
+    "painel permanente"
   ],
-  "campo": "asfalto grafite-azulado profundo (#141B26/#1A2230) na landing e na sidebar/barra mobile do app, com branco de placa e acao violeta (#7C3AED/#A78BFA)",
-  "layout": "Forma: placa de veiculo (retangulo branco, faixa superior azul, caracteres condensados espacados) e boxes demarcados no asfalto com numero pintado no chao; Navegação: planta do patio com 4 boxes numerados na landing (empilhados em coluna no celular) e sidebar asfalto grafite com demarcacao violeta no app logado, barra inferior asfalto no celular; Anti-padrão: hero em 2 colunas com screenshot, grade de cards iguais, fundo clarinho enterprise generico, filete de 2px como unica identidade, ficha de papel quente da Bancada; Campo: asfalto grafite-azulado profundo (#141B26/#1A2230) com demarcacoes claras/violeta-claro, branco de placa e violeta #7C3AED de acao; oficina mecanica em React 19 + Hono + node:sqlite, clientes, veiculos com foto e placa, ordens com mao de obra e pecas, orcamento aprovado por link assinado, estoque com baixa automatica, agenda de boxes/mecanicos, cobranca Pix/Stripe/Mercado Pago 1-12x parcial com webhook assinado e recibo; animação-assinatura: placa do veiculo desliza pela pista de manobra entre os boxes com transform e o box ativo acende a demarcacao violeta, reversivel e desligada sob prefers-reduced-motion"
+  "campo": "fundo #F7F8FA, navbar branca, acento violeta fino #6D28D9",
+  "layout": "Navbar superior (validada contra sidebar: balcao de oficina usa largura plena para tabela de ordens + inspetor, cinco destinos diarios e busca por placa no topo); landing clara com planta do patio em branco; icones Lucide; Inter 13px, raio maximo 6px, botao primario neutro escuro."
 }

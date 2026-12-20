@@ -1,4 +1,18 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  BarChart3,
+  CalendarDays,
+  Car,
+  ChevronDown,
+  ClipboardList,
+  CreditCard,
+  Package,
+  Plus,
+  Search,
+  Store,
+  Users,
+  Wrench,
+} from "lucide-react";
 import { api, post, type Company, type Locale, type User } from "./api";
 import { t, type Key } from "./i18n";
 import { Logo, Modal, Toast, type ToastAction } from "./components";
@@ -41,13 +55,24 @@ type View =
   | "plan"
   | "shop";
 
+const NAV_ICONS: Record<View, typeof ClipboardList> = {
+  orders: ClipboardList,
+  agenda: CalendarDays,
+  customers: Users,
+  vehicles: Car,
+  parts: Package,
+  team: Wrench,
+  report: BarChart3,
+  plan: CreditCard,
+  shop: Store,
+};
 const NAV: { view: View; key: Key; group: string }[] = [
   { view: "orders", key: "orders", group: "Oficina" },
   { view: "agenda", key: "agenda", group: "Oficina" },
   { view: "customers", key: "customers", group: "Cadastros" },
   { view: "vehicles", key: "vehicles", group: "Cadastros" },
   { view: "parts", key: "parts", group: "Cadastros" },
-  { view: "team", key: "team", group: "Cadastros" },
+  { view: "team", key: "team", group: "Gestão" },
   { view: "report", key: "report", group: "Gestão" },
   { view: "plan", key: "plan", group: "Gestão" },
   { view: "shop", key: "shop", group: "Gestão" },
@@ -55,7 +80,7 @@ const NAV: { view: View; key: Key; group: string }[] = [
 
 export default function App() {
   const [locale, setLocale] = useState<Locale>(
-    (localStorage.getItem("krevta-locale") as Locale) || "pt-BR",
+    (localStorage.getItem("vekaro-locale") as Locale) || "pt-BR",
   );
   const [boot, setBoot] = useState<Bootstrap | null>(null);
   const [checked, setChecked] = useState(false);
@@ -67,6 +92,18 @@ export default function App() {
   const [toastAction, setToastAction] = useState<ToastAction | undefined>();
   const [ordersStatus, setOrdersStatus] = useState("");
   const [moreOpen, setMoreOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState<"" | "gestao" | "conta">("");
+  const [navQuery, setNavQuery] = useState("");
+  const [createSignal, setCreateSignal] = useState(0);
+  const navRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const close = (e: MouseEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node))
+        setMenuOpen("");
+    };
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
+  }, []);
   const quoteToken = window.location.pathname.startsWith("/orcamento/")
     ? decodeURIComponent(window.location.pathname.slice("/orcamento/".length))
     : "";
@@ -101,7 +138,7 @@ export default function App() {
 
   function changeLocale(next: Locale) {
     setLocale(next);
-    localStorage.setItem("krevta-locale", next);
+    localStorage.setItem("vekaro-locale", next);
     if (boot)
       void fetch("/api/me/locale", {
         method: "PUT",
@@ -158,26 +195,27 @@ export default function App() {
   const mobileMain: View[] = ["orders", "agenda", "customers", "parts"];
   return (
     <div className="shell">
-      <aside className="sidebar">
-        <div className="sidebar-seal">
-          <div className="brand">
-            <span className="sidebar-logo-badge" aria-hidden="true">
-              <Logo size={18} />
-            </span>
-            <span className="sidebar-wordmark">KREVTA</span>
-          </div>
-          <div className="shop-name">{boot.company.name}</div>
+      <header className="topbar" ref={navRef}>
+        <div className="brand">
+          <span className="logo-badge" aria-hidden="true">
+            <Logo size={16} />
+          </span>
+          <span className="wordmark">Vekaro</span>
+          <span className="shop-name">{boot.company.name}</span>
         </div>
-        {["Oficina", "Cadastros", "Gestão"].map((group) => (
-          <div key={group}>
-            <div className="nav-group">{group}</div>
-            {NAV.filter((n) => n.group === group).map((n) => (
+        <nav className="topnav" aria-label="Vekaro">
+          {NAV.filter((n) => n.group !== "Gestão").map((n) => {
+            const Icon = NAV_ICONS[n.view];
+            return (
               <button
                 type="button"
                 key={n.view}
-                className={view === n.view ? "nav-item active" : "nav-item"}
+                className={
+                  view === n.view ? "topnav-item active" : "topnav-item"
+                }
                 onClick={() => setView(n.view)}
               >
+                <Icon size={16} strokeWidth={1.8} aria-hidden="true" />
                 {t(locale, n.key)}
                 {n.view === "orders" && boot.usage.openOrders > 0 && (
                   <span className="count">{boot.usage.openOrders}</span>
@@ -186,36 +224,125 @@ export default function App() {
                   <span className="count">{boot.usage.lowStock}</span>
                 )}
               </button>
-            ))}
+            );
+          })}
+          <div className="topnav-menu">
+            <button
+              type="button"
+              className={
+                NAV.some((n) => n.group === "Gestão" && n.view === view)
+                  ? "topnav-item active"
+                  : "topnav-item"
+              }
+              aria-haspopup="menu"
+              aria-expanded={menuOpen === "gestao"}
+              onClick={() => setMenuOpen(menuOpen === "gestao" ? "" : "gestao")}
+            >
+              Gestão
+              <ChevronDown size={14} aria-hidden="true" />
+            </button>
+            {menuOpen === "gestao" && (
+              <div className="menu-pop" role="menu">
+                {NAV.filter((n) => n.group === "Gestão").map((n) => {
+                  const Icon = NAV_ICONS[n.view];
+                  return (
+                    <button
+                      type="button"
+                      key={n.view}
+                      role="menuitem"
+                      className={
+                        view === n.view ? "menu-item active" : "menu-item"
+                      }
+                      onClick={() => {
+                        setView(n.view);
+                        setMenuOpen("");
+                      }}
+                    >
+                      <Icon size={16} strokeWidth={1.8} aria-hidden="true" />
+                      {t(locale, n.key)}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
-        ))}
-        <div className="sidebar-foot">
-          {localeSelect}
-          <div>
-            <div className="strong">{boot.user.name}</div>
-            <div className="muted">{boot.user.email}</div>
-          </div>
+        </nav>
+        <span className="spacer" />
+        <form
+          className="nav-search"
+          onSubmit={(e) => {
+            e.preventDefault();
+            setOrdersStatus("");
+            setView("orders");
+          }}
+        >
+          <Search size={16} aria-hidden="true" />
+          <input
+            value={navQuery}
+            placeholder={t(locale, "searchOrders")}
+            aria-label={t(locale, "searchOrders")}
+            onChange={(e) => setNavQuery(e.target.value)}
+          />
+        </form>
+        <button
+          type="button"
+          className="btn primary"
+          onClick={() => {
+            setView("orders");
+            setCreateSignal((v) => v + 1);
+          }}
+        >
+          <Plus size={16} aria-hidden="true" />
+          {t(locale, "newOrder")}
+        </button>
+        <div className="topnav-menu">
           <button
             type="button"
-            className="btn"
-            onClick={() =>
-              void post("/api/auth/logout", {}).then(() => {
-                setBoot(null);
-                setView("orders");
-              })
-            }
+            className="user-chip"
+            aria-haspopup="menu"
+            aria-expanded={menuOpen === "conta"}
+            onClick={() => setMenuOpen(menuOpen === "conta" ? "" : "conta")}
           >
-            {t(locale, "signOut")}
+            <span className="avatar" aria-hidden="true">
+              {boot.user.name.slice(0, 1).toUpperCase()}
+            </span>
+            <span className="user-name">{boot.user.name}</span>
+            <ChevronDown size={14} aria-hidden="true" />
           </button>
+          {menuOpen === "conta" && (
+            <div className="menu-pop right" role="menu">
+              <div className="menu-head">
+                <div className="strong">{boot.user.name}</div>
+                <div className="muted">{boot.user.email}</div>
+              </div>
+              <div className="menu-lang">{localeSelect}</div>
+              <button
+                type="button"
+                role="menuitem"
+                className="menu-item"
+                onClick={() =>
+                  void post("/api/auth/logout", {}).then(() => {
+                    setBoot(null);
+                    setView("orders");
+                    setMenuOpen("");
+                  })
+                }
+              >
+                {t(locale, "signOut")}
+              </button>
+            </div>
+          )}
         </div>
-      </aside>
+      </header>
       <main className="main">
         {view === "orders" && (
           <OrdersPanel
-            key={ordersStatus}
+            key={`${ordersStatus}|${navQuery}`}
             locale={locale}
             toast={toast}
             initialStatus={ordersStatus}
+            initialQuery={navQuery}
+            createSignal={createSignal}
             onChanged={() => void loadBoot()}
           />
         )}
@@ -252,7 +379,7 @@ export default function App() {
           />
         )}
       </main>
-      <nav className="mobile-bar" aria-label="Krevta">
+      <nav className="mobile-bar" aria-label="Vekaro">
         {mobileMain.map((v) => {
           const item = NAV.find((n) => n.view === v) as (typeof NAV)[number];
           return (
@@ -271,7 +398,7 @@ export default function App() {
         </button>
       </nav>
       {moreOpen && (
-        <Modal title="Krevta" onClose={() => setMoreOpen(false)}>
+        <Modal title="Vekaro" onClose={() => setMoreOpen(false)}>
           <div className="actions-col">
             {NAV.map((n) => (
               <button

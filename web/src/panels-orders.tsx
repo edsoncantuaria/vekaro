@@ -56,15 +56,19 @@ export function OrdersPanel({
   toast,
   onChanged,
   initialStatus = "",
+  initialQuery = "",
+  createSignal = 0,
 }: {
   locale: Locale;
   toast: ToastFn;
   onChanged: () => void;
   initialStatus?: string;
+  initialQuery?: string;
+  createSignal?: number;
 }) {
   const [orders, setOrders] = useState<Order[]>([]);
   const [status, setStatus] = useState(initialStatus);
-  const [q, setQ] = useState("");
+  const [q, setQ] = useState(initialQuery);
   const [selectedId, setSelectedId] = useState<string>("");
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState("");
@@ -86,6 +90,9 @@ export function OrdersPanel({
   useEffect(() => {
     void load();
   }, [load]);
+  useEffect(() => {
+    if (createSignal > 0) setCreating(true);
+  }, [createSignal]);
 
   const selected = orders.find((o) => o.id === selectedId);
   return (
@@ -93,13 +100,6 @@ export function OrdersPanel({
       <div className="main-head">
         <h1>{t(locale, "orders")}</h1>
         <span className="spacer" />
-        <button
-          type="button"
-          className="btn primary"
-          onClick={() => setCreating(true)}
-        >
-          {t(locale, "newOrder")}
-        </button>
       </div>
       {error && <div className="error-box">{error}</div>}
       <div className="toolbar">

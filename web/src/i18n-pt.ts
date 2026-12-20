@@ -5,7 +5,7 @@ export const pt = {
     "Da entrada do veículo ao recibo: orçamento por link, baixa no estoque e cobrança 1–12x no mesmo fluxo.",
   heroTipLabel: "Detalhes do fluxo",
   heroTipBody:
-    "Na Krevta, cliente e veículo entram com foto e placa, o orçamento segue por link assinado sem exigir conta do cliente, o início do serviço baixa peças do estoque e a cobrança aceita pagamento parcial com recibo imprimível.",
+    "Na Vekaro, cliente e veículo entram com foto e placa, o orçamento segue por link assinado sem exigir conta do cliente, o início do serviço baixa peças do estoque e a cobrança aceita pagamento parcial com recibo imprimível.",
   start: "Abrir oficina",
   enter: "Entrar na oficina",
   yardHeading: "Planta do pátio",
@@ -28,7 +28,7 @@ export const pt = {
   box4Short: "Cobrança 1–12x parcial ou total e recibo na entrega.",
   box4Detail: "Pix, cartão, dinheiro ou checkout com webhook assinado.",
   plansLead: "Capacidade do pátio conforme o volume mensal de ordens.",
-  how: "Como funciona a Krevta",
+  how: "Como funciona a Vekaro",
   step1t: "Receber o veículo",
   step1b:
     "Cliente, placa, foto, quilometragem e a queixa entram na ordem em minutos.",
@@ -189,7 +189,7 @@ export const pt = {
   facade: "Foto da fachada",
   saveShop: "Salvar oficina",
   loginTitle: "Entrar na oficina",
-  registerTitle: "Abrir oficina na Krevta",
+  registerTitle: "Abrir oficina na Vekaro",
   yourName: "Nome",
   password: "Senha",
   forgot: "Recuperar senha",

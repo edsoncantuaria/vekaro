@@ -1,5 +1,4 @@
 @import "@fontsource-variable/inter";
-@import "@fontsource-variable/saira/standard.css";
 
 :root {
   --asphalt: #141b26;
@@ -16,18 +15,18 @@
   --plate-band: #1e40af;
   --plate-ink: #0f172a;
 
-  --bg: #f4f6f9;
+  --bg: #f7f8fa;
   --surface: #ffffff;
-  --border: #dde2ea;
-  --text: #141b26;
-  --muted: #526075;
-  --accent: #7c3aed;
+  --border: #e3e6ea;
+  --text: #1a1d21;
+  --muted: #5f6b7a;
+  --accent: #6d28d9;
   --accent-dark: #6d28d9;
   --ok: #15803d;
   --warn: #9a5b06;
   --bad: #b42318;
   --radius: 6px;
-  --font-display: "Saira Variable", "Inter Variable", system-ui, sans-serif;
+  --font-display: "Inter Variable", Inter, system-ui, sans-serif;
   --font-ui: "Inter Variable", Inter, system-ui, sans-serif;
   --ease-plate: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -51,12 +50,8 @@ body {
   font-variant-numeric: tabular-nums;
 }
 h1 {
-  font-family: var(--font-display);
-  font-size: 20px;
-  font-weight: 700;
-  font-stretch: 90%;
-  letter-spacing: 0.01em;
-  text-transform: uppercase;
+  font-size: 17px;
+  font-weight: 600;
   margin: 0;
 }
 h2 {
@@ -126,13 +121,13 @@ a {
   border-color: #c9cfd6;
 }
 .btn.primary {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: #1a1d21;
+  border-color: #1a1d21;
   color: #fff;
 }
 .btn.primary:hover {
-  background: var(--accent-dark);
-  border-color: var(--accent-dark);
+  background: #2b3038;
+  border-color: #2b3038;
 }
 .btn.ghost {
   border-color: transparent;
@@ -1954,4 +1949,382 @@ button.item-row {
   margin-left: auto;
   color: var(--accent, #2563eb);
   font-size: 12px;
+}
+
+/* Renovação 2/42 — navbar branca, régua enterprise, landing sóbria */
+.shell {
+  flex-direction: column;
+}
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: 52px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 16px;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+}
+.topbar .brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.logo-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  color: var(--accent);
+  background: #fff;
+}
+.wordmark {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.topbar .shop-name {
+  font-size: 12px;
+  color: var(--muted);
+  border-left: 1px solid var(--border);
+  padding-left: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 180px;
+}
+.topnav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.topnav-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 500;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.topnav-item:hover {
+  background: #f2f4f7;
+  color: var(--text);
+}
+.topnav-item.active {
+  color: var(--text);
+  font-weight: 600;
+}
+.topnav-item.active::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: -8px;
+  height: 2px;
+  background: var(--accent);
+}
+.topnav-item .count,
+.count {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  background: #eef0f3;
+  color: #344054;
+  border-radius: 6px;
+  padding: 1px 6px;
+}
+.topnav-menu {
+  position: relative;
+}
+.menu-pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  min-width: 220px;
+  z-index: 50;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px;
+}
+.menu-pop.right {
+  left: auto;
+  right: 0;
+}
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  padding: 8px 10px;
+  border-radius: 6px;
+  color: var(--text);
+}
+.menu-item:hover {
+  background: #f2f4f7;
+}
+.menu-item.active {
+  font-weight: 600;
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.menu-head {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 6px;
+}
+.menu-lang {
+  padding: 4px 10px 8px;
+}
+.nav-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0 10px;
+  height: 34px;
+  width: 260px;
+  background: #fff;
+}
+.nav-search input {
+  border: 0;
+  padding: 0;
+  min-height: 0;
+  outline: none;
+}
+.user-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  padding: 4px 6px;
+  border-radius: 6px;
+  color: var(--text);
+  font-weight: 500;
+}
+.user-chip:hover {
+  background: #f2f4f7;
+}
+.avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #eef0f3;
+  color: #344054;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+}
+.main {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+@media (max-width: 1240px) {
+  .nav-search {
+    display: none;
+  }
+  .topbar .shop-name {
+    display: none;
+  }
+}
+@media (max-width: 980px) {
+  .topnav {
+    display: none;
+  }
+  .user-name {
+    display: none;
+  }
+}
+
+/* Landing clara e sóbria sobre a mesma estrutura de boxes */
+.yard-landing {
+  background: var(--bg);
+  background-image: none;
+  color: var(--text);
+}
+.yard-landing .yard-wordmark,
+.yard-hero h1,
+.yard-section h2 {
+  color: var(--text);
+  text-transform: none;
+  letter-spacing: -0.01em;
+}
+.yard-hero h1 {
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+.yard-hero p,
+.yard-section p,
+.yard-muted {
+  color: var(--muted);
+}
+.yard-top {
+  border-bottom: 1px solid var(--border);
+}
+.yard-seal {
+  background: #fff;
+  border: 1px solid var(--border);
+  color: var(--accent);
+}
+.yard-enter {
+  background: #fff;
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.yard-board,
+.yard-plan,
+.yard-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+.yard-hero-cta {
+  background: #1a1d21;
+  color: #fff;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 600;
+}
+.yard-floor,
+.yard-plan-bay {
+  background: #fff;
+  border: 1px solid var(--border);
+  box-shadow: none;
+  color: var(--text);
+}
+.yard-lead,
+.yard-floor-meta,
+.yard-foot,
+.yard-plan-list,
+.bay-short {
+  color: var(--muted);
+}
+.bay-title,
+.yard-floor-title,
+.yard-plan-name,
+.yard-plans-head h2 {
+  color: var(--text);
+  text-transform: none;
+}
+.bay-num {
+  color: #d7dce3;
+}
+.yard-demo-badge {
+  background: #eef0f3;
+  color: #344054;
+  border: 0;
+}
+.yard-cta {
+  background: #1a1d21;
+  color: #fff;
+}
+.yard-bay,
+.yard-bay:hover,
+.yard-bay.active,
+.yard-readout {
+  background: #fff;
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.yard-bay.active {
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+.bay-head,
+.bay-title {
+  color: var(--text);
+}
+.bay-short,
+.yard-readout {
+  color: var(--muted);
+}
+.yard-readout strong,
+.yard-readout .strong {
+  color: var(--text);
+}
+.bay-stencil {
+  color: rgba(26, 29, 33, 0.08);
+}
+.yard-bay.active .bay-stencil {
+  color: rgba(109, 40, 217, 0.18);
+}
+.bay-dot {
+  background: #c9cfd6;
+}
+.yard-bay.active .bay-dot {
+  background: var(--accent);
+}
+.bay-corner {
+  border-color: #c9cfd6;
+}
+.license-plate {
+  white-space: nowrap;
+  box-shadow: none;
+  border: 1px solid var(--border);
+}
+.plate-code {
+  white-space: nowrap;
+}
+.yard-wordmark {
+  text-transform: none;
+}
+.user-name {
+  white-space: nowrap;
+}
+@media (max-width: 820px) {
+  .mobile-bar {
+    background: #fff;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .mobile-bar button {
+    color: var(--muted);
+  }
+  .mobile-bar button.active {
+    color: var(--text);
+    box-shadow: inset 0 2px 0 var(--accent);
+  }
+}
+.yard-readout-detail,
+.yard-readout-metrics {
+  color: var(--muted);
+}
+.yard-readout-strong,
+.yard-readout-metrics strong {
+  color: var(--text);
+}
+.yard-readout-kicker {
+  color: var(--accent);
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.yard-landing .chip {
+  background: #eef0f3;
+  border-color: var(--border);
+  color: #344054;
+}
+.yard-plans-head p {
+  color: var(--muted);
 }

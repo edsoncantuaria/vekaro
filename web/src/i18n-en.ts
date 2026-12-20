@@ -9,7 +9,7 @@ export const en: Record<Key, string> = {
     "From vehicle check-in to receipt: signed quote link, automatic stock deduction and 1–12x charging in one flow.",
   heroTipLabel: "Workflow details",
   heroTipBody:
-    "In Krevta, customers and vehicles are registered with photo and plate, quotes go out via signed link with no customer login, starting the job deducts parts from stock, and charging supports partial payments with a printable receipt.",
+    "In Vekaro, customers and vehicles are registered with photo and plate, quotes go out via signed link with no customer login, starting the job deducts parts from stock, and charging supports partial payments with a printable receipt.",
   start: "Open shop",
   enter: "Enter shop",
   yardHeading: "Shop floor plan",
@@ -34,7 +34,7 @@ export const en: Record<Key, string> = {
   box4Short: "Full or partial 1–12x billing and printable receipt.",
   box4Detail: "Cash, card, Pix or signed-webhook checkout at handover.",
   plansLead: "Floor capacity scaled to monthly work-order volume.",
-  how: "How Krevta works",
+  how: "How Vekaro works",
   step1t: "Receive the vehicle",
   step1b:
     "Customer, plate, photo, mileage and complaint go into the order in minutes.",
@@ -195,7 +195,7 @@ export const en: Record<Key, string> = {
   facade: "Photo of the shop front",
   saveShop: "Save shop",
   loginTitle: "Enter shop",
-  registerTitle: "Open shop in Krevta",
+  registerTitle: "Open shop in Vekaro",
   yourName: "Name",
   password: "Password",
   forgot: "Forgot password",
