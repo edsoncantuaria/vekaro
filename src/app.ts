@@ -463,6 +463,7 @@ export function createApp(deps: AppDeps) {
 
   if (deps.staticDir) {
     app.use("/assets/*", serveStatic({ root: deps.staticDir }));
+    app.use("/favicon.svg", serveStatic({ root: deps.staticDir }));
     app.get("*", (c) => {
       const index = join(deps.staticDir as string, "index.html");
       if (!existsSync(index)) return c.text("Vekaro", 200);

@@ -1,4 +1,17 @@
 export const pt = {
+  ticketHeading: "Caminho da ordem",
+  ticketLead:
+    "Role a página: o ticket da ordem avança por quatro estações, da entrada à entrega.",
+  stn1Title: "Entrada",
+  stn1Body: "Placa, queixa e quilometragem registradas; a ordem nasce aberta.",
+  stn2Title: "Box",
+  stn2Body:
+    "Box e mecânico definidos na agenda; peças e mão de obra entram na ordem.",
+  stn3Title: "Aprovação",
+  stn3Body: "O cliente aprova o orçamento pelo link assinado, sem criar conta.",
+  stn4Title: "Entrega",
+  stn4Body: "Pagamento parcial ou total, recibo impresso e ordem entregue.",
+  ticketOrder: "Ordem",
   tagline: "Pátio da oficina · cada carro pela placa",
   heroTitle: "Ordem aberta, placa no box, recibo no fim.",
   heroBody:
@@ -168,6 +181,7 @@ export const pt = {
   service: "Serviço",
   starts: "Começa",
   ends: "Termina",
+  reschedule: "Remarcar",
   book: "Agendar",
   cancelAppointment: "Cancelar agendamento",
   received: "Recebido no mês",

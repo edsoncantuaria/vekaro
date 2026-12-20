@@ -3,6 +3,21 @@ import { pt } from "./i18n-pt";
 
 export const en: Record<Key, string> = {
   ...pt,
+  ticketHeading: "Order path",
+  ticketLead:
+    "Scroll the page: the order ticket moves through four stations, from check-in to handover.",
+  stn1Title: "Check-in",
+  stn1Body: "Plate, complaint and mileage recorded; the order opens.",
+  stn2Title: "Bay",
+  stn2Body:
+    "Bay and mechanic set on the schedule; parts and labor go onto the order.",
+  stn3Title: "Approval",
+  stn3Body:
+    "The customer approves the quote through the signed link, no account needed.",
+  stn4Title: "Handover",
+  stn4Body:
+    "Partial or full payment, printed receipt and the order is delivered.",
+  ticketOrder: "Order",
   tagline: "Shop floor · every car by its plate",
   heroTitle: "Order opened, plate in the bay, receipt at handover.",
   heroBody:
@@ -174,6 +189,7 @@ export const en: Record<Key, string> = {
   service: "Service",
   starts: "Starts",
   ends: "Ends",
+  reschedule: "Reschedule",
   book: "Book",
   cancelAppointment: "Cancel appointment",
   received: "Received this month",

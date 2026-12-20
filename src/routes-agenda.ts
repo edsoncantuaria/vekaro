@@ -31,31 +31,22 @@ export function registerAgendaRoutes(app: Hono, deps: AppDeps) {
       ),
     });
   });
-  app.post("/api/appointments", async (c) => {
-    const s = requireSession(deps, c);
-    const d = z
-      .object({
-        vehicleId: z.string().min(3),
-        mechanicId: z.string().nullable().default(null),
-        bayId: z.string().nullable().default(null),
-        service: str(240),
-        startsAt: z.string().min(10),
-        endsAt: z.string().min(10),
-      })
-      .parse(await body(c));
+  const slot = z.object({
+    mechanicId: z.string().nullable().default(null),
+    bayId: z.string().nullable().default(null),
+    service: str(240),
+    startsAt: z.string().min(10),
+    endsAt: z.string().min(10),
+  });
+  type Slot = z.infer<typeof slot>;
+
+  /** Valida horário, box e mecânico livres; `ignoreId` exclui o próprio agendamento ao remarcar. */
+  function assertSlotFree(companyId: string, d: Slot, ignoreId = "") {
     if (d.endsAt <= d.startsAt)
       throw new HttpError(
         400,
         "O horário de fim precisa ser depois do início.",
       );
-    if (
-      !db.get(
-        "SELECT id FROM vehicles WHERE id = ? AND company_id = ?",
-        d.vehicleId,
-        s.company.id,
-      )
-    )
-      throw new HttpError(400, "Escolha um veículo da oficina.");
     const clash = db.all<{
       bayId: string | null;
       mechanicId: string | null;
@@ -63,8 +54,9 @@ export function registerAgendaRoutes(app: Hono, deps: AppDeps) {
       endsAt: string;
     }>(
       `SELECT bay_id AS bayId, mechanic_id AS mechanicId, starts_at AS startsAt, ends_at AS endsAt
-       FROM appointments WHERE company_id = ? AND status = 'booked' AND starts_at < ? AND ends_at > ?`,
-      s.company.id,
+       FROM appointments WHERE company_id = ? AND status = 'booked' AND id != ? AND starts_at < ? AND ends_at > ?`,
+      companyId,
+      ignoreId,
       d.endsAt,
       d.startsAt,
     );
@@ -82,21 +74,77 @@ export function registerAgendaRoutes(app: Hono, deps: AppDeps) {
           "Esse mecânico já está ocupado nesse horário na agenda.",
         );
     }
+  }
+
+  app.post("/api/appointments", async (c) => {
+    const s = requireSession(deps, c);
+    const d = slot
+      .extend({
+        vehicleId: z.string().min(3),
+        orderId: z.string().nullable().default(null),
+      })
+      .parse(await body(c));
+    if (
+      !db.get(
+        "SELECT id FROM vehicles WHERE id = ? AND company_id = ?",
+        d.vehicleId,
+        s.company.id,
+      )
+    )
+      throw new HttpError(400, "Escolha um veículo da oficina.");
+    if (
+      d.orderId &&
+      !db.get(
+        "SELECT id FROM orders WHERE id = ? AND company_id = ? AND vehicle_id = ?",
+        d.orderId,
+        s.company.id,
+        d.vehicleId,
+      )
+    )
+      throw new HttpError(400, "Escolha uma ordem desse veículo.");
+    assertSlotFree(s.company.id, d);
     const aid = id("apt");
     db.run(
-      `INSERT INTO appointments (id, company_id, vehicle_id, mechanic_id, bay_id, service, starts_at, ends_at, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO appointments (id, company_id, vehicle_id, mechanic_id, bay_id, order_id, service, starts_at, ends_at, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       aid,
       s.company.id,
       d.vehicleId,
       d.mechanicId,
       d.bayId,
+      d.orderId,
       d.service,
       d.startsAt,
       d.endsAt,
       nowIso(),
     );
     return c.json({ id: aid }, 201);
+  });
+  app.put("/api/appointments/:id", async (c) => {
+    const s = requireSession(deps, c);
+    const aid = c.req.param("id");
+    const d = slot.parse(await body(c));
+    if (
+      !db.get(
+        "SELECT id FROM appointments WHERE id = ? AND company_id = ? AND status = 'booked'",
+        aid,
+        s.company.id,
+      )
+    )
+      throw new HttpError(404, "Agendamento não encontrado ou já encerrado.");
+    assertSlotFree(s.company.id, d, aid);
+    db.run(
+      `UPDATE appointments SET mechanic_id = ?, bay_id = ?, service = ?, starts_at = ?, ends_at = ?
+       WHERE id = ? AND company_id = ?`,
+      d.mechanicId,
+      d.bayId,
+      d.service,
+      d.startsAt,
+      d.endsAt,
+      aid,
+      s.company.id,
+    );
+    return c.json({ ok: true });
   });
   app.delete("/api/appointments/:id", (c) => {
     const s = requireSession(deps, c);

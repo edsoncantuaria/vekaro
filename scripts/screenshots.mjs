@@ -60,7 +60,7 @@ function photoDataUrl(page, hue, label) {
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, 640, 420);
       ctx.fillStyle = "rgba(255,255,255,0.85)";
-      ctx.font = "600 44px Inter, sans-serif";
+      ctx.font = "600 44px sans-serif";
       ctx.fillText(text, 36, 372);
       return canvas.toDataURL("image/jpeg", 0.85);
     },
@@ -356,6 +356,24 @@ try {
       }
     });
   }
+  await shot("landing-ticket", 1440, 900, async (page) => {
+    await page.goto(BASE);
+    await page.getByRole("heading", { name: /Ordem aberta/ }).waitFor();
+    await page.evaluate(() => {
+      const section = document.querySelector(".yard-journey");
+      const span = section.offsetHeight - window.innerHeight;
+      window.scrollTo(0, section.offsetTop + span * 0.67);
+    });
+  });
+  await shot("landing-planta", 1440, 900, async (page) => {
+    await page.goto(BASE);
+    await page.getByRole("heading", { name: /Ordem aberta/ }).waitFor();
+    await page.locator(".yard-floor").scrollIntoViewIfNeeded();
+    await page.evaluate(() =>
+      document.querySelector(".yard-floor").scrollIntoView(),
+    );
+    await page.waitForTimeout(900);
+  });
   await shot("agenda", 1440, 900, async (page) => {
     await login(page);
     await page.getByRole("button", { name: "Agenda" }).click();

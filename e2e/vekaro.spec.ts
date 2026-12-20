@@ -196,9 +196,69 @@ test("fluxo completo da oficina: cadastro, ordem, aprovação por link, estoque,
   await page.getByRole("button", { name: "Entregar ao cliente" }).click();
   await expect(page.getByText("Entregue").first()).toBeVisible();
 
+  // Segunda ordem com as entidades criadas no fluxo: agenda ligada, remarcar e cancelar
+  await page.getByRole("button", { name: "Ordens" }).click();
+  await page
+    .getByRole("banner")
+    .getByRole("button", { name: "Nova ordem" })
+    .click();
+  await page.getByRole("button", { name: "Veículo", exact: true }).click();
+  await page.getByRole("option", { name: /BRA-2E19/ }).click();
+  await page.getByLabel("Queixa do cliente").fill("Revisão dos 50 mil");
+  await page.getByRole("button", { name: "Criar ordem" }).click();
+  await expect(
+    page.getByRole("button", { name: "Editar ordem" }),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: "Agenda" }).click();
+  await page
+    .locator(".main-head")
+    .getByRole("button", { name: "Novo agendamento" })
+    .click();
+  await page.getByRole("button", { name: "Ordem", exact: true }).click();
+  await page.getByRole("option", { name: /Revisão dos 50 mil/ }).click();
+  await page.getByRole("button", { name: "Box", exact: true }).click();
+  await page.getByRole("option", { name: "Box 1" }).click();
+  await page.getByLabel("Serviço").fill("Revisão");
+  await page.getByRole("button", { name: "Agendar", exact: true }).click();
+  await expect(page.getByRole("cell", { name: "Revisão" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Mais ações" }).click();
+  await page.getByRole("menuitem", { name: "Remarcar" }).click();
+  await page.getByLabel("Serviço").fill("Revisão remarcada");
+  await page.getByRole("button", { name: "Salvar", exact: true }).click();
+  await expect(
+    page.getByRole("cell", { name: "Revisão remarcada" }),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: "Ordens" }).click();
+  await page.getByText("BRA-2E19").first().click();
+  await page.getByRole("button", { name: "Mais ações" }).last().click();
+  await page.getByRole("menuitem", { name: "Cancelar ordem" }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Cancelar ordem" })
+    .click();
+  await expect(page.getByText("Cancelada").first()).toBeVisible();
+  await page.getByRole("button", { name: "Agenda" }).click();
+  await expect(page.getByText("Revisão remarcada")).toBeHidden();
+
   // Relatório
   await page.getByRole("button", { name: "Gestão" }).click();
   await page.getByRole("menuitem", { name: "Relatório do mês" }).click();
   await expect(page.getByText("Recebido no mês")).toBeVisible();
   await expect(page.getByText("R$ 289,00").first()).toBeVisible();
+
+  // Conta: sair e voltar; os dados criados continuam lá
+  await page.getByRole("button", { name: "Edson Exemplo" }).click();
+  await page.getByRole("menuitem", { name: "Sair" }).click();
+  await expect(
+    page.getByRole("heading", { name: /Ordem aberta/ }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Entrar na oficina" }).first().click();
+  await page.getByLabel("E-mail").fill("e2e@exemplo.com.br");
+  await page.getByLabel("Senha").fill("senha-forte-1");
+  await page.getByRole("button", { name: "Entrar na oficina" }).last().click();
+  await expect(page.getByRole("heading", { name: "Ordens" })).toBeVisible();
+  await expect(page.getByText("Entregue").first()).toBeVisible();
 });

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ChevronDown, Wrench } from "lucide-react";
+import { ChevronDown, Gauge } from "lucide-react";
 import type { Locale } from "./api";
 import { statusKey, t } from "./i18n";
 
@@ -25,13 +25,15 @@ export function StateChevron({
 }
 
 export function Logo({ size = 22 }: { size?: number }) {
+  const box = size + 10;
   return (
-    <Wrench
-      size={size}
-      strokeWidth={1.8}
-      aria-hidden="true"
+    <span
       className="logo-mark"
-    />
+      style={{ width: box, height: box }}
+      aria-hidden="true"
+    >
+      <Gauge size={Math.round(box * 0.64)} strokeWidth={2} />
+    </span>
   );
 }
 
@@ -74,11 +76,13 @@ export function Select({
   options,
   onChange,
   ariaLabel,
+  disabled = false,
 }: {
   value: string;
   options: Option[];
   onChange: (v: string) => void;
   ariaLabel: string;
+  disabled?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -99,6 +103,7 @@ export function Select({
         aria-label={ariaLabel}
         aria-haspopup="listbox"
         aria-expanded={open}
+        disabled={disabled}
         onClick={() => setOpen(!open)}
       >
         <span>{current?.label ?? value}</span>

@@ -257,6 +257,13 @@ export function registerOrderRoutes(app: Hono, deps: AppDeps) {
     db.tx(() => {
       if (d.status === "in_progress") deductStock(order);
       if (d.status === "cancelled") restoreStock(order);
+      if (d.status === "cancelled" || d.status === "delivered")
+        db.run(
+          "UPDATE appointments SET status = ? WHERE order_id = ? AND company_id = ? AND status = 'booked'",
+          d.status === "cancelled" ? "cancelled" : "done",
+          order.id,
+          s.company.id,
+        );
       db.run(
         "UPDATE orders SET status = ?, delivered_at = ? WHERE id = ?",
         d.status,

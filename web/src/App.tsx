@@ -94,7 +94,7 @@ export default function App() {
   const [moreOpen, setMoreOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState<"" | "gestao" | "conta">("");
   const [navQuery, setNavQuery] = useState("");
-  const [createSignal, setCreateSignal] = useState(0);
+  const [createRequested, setCreateRequested] = useState(false);
   const navRef = useRef<HTMLElement>(null);
   useEffect(() => {
     const close = (e: MouseEvent) => {
@@ -204,8 +204,7 @@ export default function App() {
           <span className="shop-name">{boot.company.name}</span>
         </div>
         <nav className="topnav" aria-label="Vekaro">
-          {NAV.filter((n) => n.group !== "Gestão").map((n) => {
-            const Icon = NAV_ICONS[n.view];
+          {NAV.filter((n) => n.group !== "Gestão").map((n, i) => {
             return (
               <button
                 type="button"
@@ -215,7 +214,9 @@ export default function App() {
                 }
                 onClick={() => setView(n.view)}
               >
-                <Icon size={16} strokeWidth={1.8} aria-hidden="true" />
+                <span className="idx" aria-hidden="true">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
                 {t(locale, n.key)}
                 {n.view === "orders" && boot.usage.openOrders > 0 && (
                   <span className="count">{boot.usage.openOrders}</span>
@@ -289,7 +290,7 @@ export default function App() {
           className="btn primary"
           onClick={() => {
             setView("orders");
-            setCreateSignal((v) => v + 1);
+            setCreateRequested(true);
           }}
         >
           <Plus size={16} aria-hidden="true" />
@@ -342,7 +343,8 @@ export default function App() {
             toast={toast}
             initialStatus={ordersStatus}
             initialQuery={navQuery}
-            createSignal={createSignal}
+            createRequested={createRequested}
+            onCreateHandled={() => setCreateRequested(false)}
             onChanged={() => void loadBoot()}
           />
         )}

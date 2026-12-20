@@ -2,6 +2,12 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { api, money, plateFmt, type Locale } from "./api";
 import { t, type Key } from "./i18n";
 import { Logo, StatusChip } from "./components";
+import {
+  DecryptedText,
+  MagneticButton,
+  TicketJourney,
+  spotlight,
+} from "./landing-motion";
 import type { Plans } from "./panels-manage";
 
 interface SampleVehicle {
@@ -139,7 +145,7 @@ export function Landing({
           <span className="yard-seal" aria-hidden="true">
             <Logo size={18} />
           </span>
-          <span className="yard-wordmark">VEKARO</span>
+          <span className="yard-wordmark">Vekaro</span>
         </span>
         <span className="spacer" />
         <div className="yard-top-actions">
@@ -175,14 +181,20 @@ export function Landing({
             </div>
           </div>
           <div className="yard-hero-cta">
-            <button type="button" className="yard-cta" onClick={onStart}>
+            <MagneticButton className="yard-cta" onClick={onStart}>
               <span>{t(locale, "start")}</span>
               <span className="yard-cta-arrow" aria-hidden="true">
                 →
               </span>
-            </button>
+            </MagneticButton>
           </div>
         </section>
+
+        <TicketJourney
+          locale={locale}
+          orderNumber={SAMPLE_VEHICLES[0].n}
+          plate={SAMPLE_VEHICLES[0].plate}
+        />
 
         <section
           className="yard-floor"
@@ -249,7 +261,10 @@ export function Landing({
                     {t(locale, "boxWord")} {currentBay.num} · #{currentCar.n}
                   </span>
                 </div>
-                <div className="plate-code">{plateFmt(currentCar.plate)}</div>
+                <DecryptedText
+                  className="plate-code"
+                  text={plateFmt(currentCar.plate)}
+                />
               </div>
             </div>
           </div>
@@ -271,6 +286,7 @@ export function Landing({
                   aria-controls="yard-readout-panel"
                   className={isActive ? "yard-bay active" : "yard-bay"}
                   onClick={() => setActiveBox(bay.index)}
+                  onPointerMove={spotlight}
                   onKeyDown={(e) => {
                     if (e.key === "ArrowRight" || e.key === "ArrowDown") {
                       e.preventDefault();
@@ -349,7 +365,11 @@ export function Landing({
             </div>
             <div className="yard-plans-row">
               {planEntries.map(([key, plan]) => (
-                <div className="yard-plan-bay" key={key}>
+                <div
+                  className="yard-plan-bay"
+                  key={key}
+                  onPointerMove={spotlight}
+                >
                   <div className="yard-plan-name">{plan.name}</div>
                   <div className="yard-plan-price">
                     {money(plan.priceCents, locale)}
@@ -387,7 +407,7 @@ export function Landing({
           <span className="yard-seal" aria-hidden="true">
             <Logo size={16} />
           </span>
-          <span className="yard-wordmark">VEKARO</span>
+          <span className="yard-wordmark">Vekaro</span>
         </span>
         <span className="yard-foot-tag">{t(locale, "tagline")}</span>
       </footer>

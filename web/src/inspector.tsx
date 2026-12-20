@@ -167,8 +167,10 @@ export function Inspector({
             {order.brand} {order.model} · {order.customerName}
             {order.customerPhone ? ` · ${order.customerPhone}` : ""}
           </div>
+          <div style={{ marginTop: 6 }}>
+            <StatusChip status={order.status} locale={locale} />
+          </div>
         </div>
-        <StatusChip status={order.status} locale={locale} />
         <Menu ariaLabel={t(locale, "moreActions")} items={moreItems} />
         <button
           type="button"

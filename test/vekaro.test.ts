@@ -357,6 +357,165 @@ describe("fluxo da oficina", () => {
     expect(started.res.status).toBe(409);
   });
 
+  it("entidades criadas no fluxo valem em ordem, estoque, agenda e cobrança; cancelar e concluir encerram a agenda", async () => {
+    const { app } = makeApp();
+    const s = await shop(app);
+    const slotA = {
+      startsAt: "2026-12-14T12:00:00.000Z",
+      endsAt: "2026-12-14T13:00:00.000Z",
+    };
+    const newOrder = async (complaint: string) => {
+      const o = await call(
+        app,
+        "/api/orders",
+        post({ vehicleId: s.vehicleId, complaint }),
+        s.cookie,
+      );
+      expect(o.res.status).toBe(201);
+      const orderId = (o.data.order as { id: string }).id;
+      const item = await call(
+        app,
+        `/api/orders/${orderId}/items`,
+        post({
+          kind: "part",
+          partId: s.partId,
+          description: "Pastilha",
+          qty: 2,
+          unitPriceCents: 16900,
+        }),
+        s.cookie,
+      );
+      expect(item.res.status).toBe(201);
+      return orderId;
+    };
+    const status = (orderId: string, next: string) =>
+      call(
+        app,
+        `/api/orders/${orderId}/status`,
+        post({ status: next }),
+        s.cookie,
+      );
+    const stock = async () =>
+      (
+        (await call(app, "/api/parts", {}, s.cookie)).data.parts as {
+          stock: number;
+        }[]
+      )[0].stock;
+    const agenda = async () =>
+      (await call(app, "/api/appointments", {}, s.cookie)).data
+        .appointments as { id: string; orderId: string; startsAt: string }[];
+
+    // Ordem 1: agenda ligada, remarcada e concluída
+    const first = await newOrder("Revisão");
+    const apt = await call(
+      app,
+      "/api/appointments",
+      post({
+        vehicleId: s.vehicleId,
+        orderId: first,
+        bayId: s.bayId,
+        service: "Revisão",
+        ...slotA,
+      }),
+      s.cookie,
+    );
+    expect(apt.res.status).toBe(201);
+    const aptId = apt.data.id as unknown as string;
+    expect((await agenda())[0].orderId).toBe(first);
+
+    const moved = await call(
+      app,
+      `/api/appointments/${aptId}`,
+      {
+        method: "PUT",
+        body: JSON.stringify({
+          bayId: s.bayId,
+          service: "Revisão remarcada",
+          startsAt: "2026-12-15T12:00:00.000Z",
+          endsAt: "2026-12-15T13:00:00.000Z",
+        }),
+      },
+      s.cookie,
+    );
+    expect(moved.res.status).toBe(200);
+    expect((await agenda())[0].startsAt).toBe("2026-12-15T12:00:00.000Z");
+
+    await status(first, "approved");
+    expect((await status(first, "in_progress")).res.status).toBe(200);
+    expect(await stock()).toBe(4);
+    await status(first, "ready");
+    const paid = await call(
+      app,
+      `/api/orders/${first}/payments`,
+      post({ amountCents: 33800, method: "pix", installments: 1 }),
+      s.cookie,
+    );
+    expect((paid.data.order as { balanceCents: number }).balanceCents).toBe(0);
+    expect((await status(first, "delivered")).res.status).toBe(200);
+    const done = (await agenda()).find((a) => a.id === aptId) as unknown as {
+      status: string;
+    };
+    expect(done.status).toBe("done");
+
+    // O horário concluído não bloqueia mais o box; remarcar um concluído é recusado
+    const reuse = await call(
+      app,
+      "/api/appointments",
+      post({
+        vehicleId: s.vehicleId,
+        bayId: s.bayId,
+        service: "Outro",
+        startsAt: "2026-12-15T12:00:00.000Z",
+        endsAt: "2026-12-15T13:00:00.000Z",
+      }),
+      s.cookie,
+    );
+    expect(reuse.res.status).toBe(201);
+    const stale = await call(
+      app,
+      `/api/appointments/${aptId}`,
+      { method: "PUT", body: JSON.stringify({ service: "x", ...slotA }) },
+      s.cookie,
+    );
+    expect(stale.res.status).toBe(404);
+
+    // Ordem 2: cancelar devolve a peça e some da agenda
+    const second = await newOrder("Barulho");
+    await call(
+      app,
+      "/api/appointments",
+      post({
+        vehicleId: s.vehicleId,
+        orderId: second,
+        mechanicId: s.mechanicId,
+        service: "Barulho",
+        startsAt: "2026-12-16T12:00:00.000Z",
+        endsAt: "2026-12-16T13:00:00.000Z",
+      }),
+      s.cookie,
+    );
+    await status(second, "approved");
+    await status(second, "in_progress");
+    expect(await stock()).toBe(2);
+    expect((await status(second, "cancelled")).res.status).toBe(200);
+    expect(await stock()).toBe(4);
+    expect((await agenda()).some((a) => a.orderId === second)).toBe(false);
+
+    // Ordem de outro veículo não pode ser ligada ao agendamento
+    const bad = await call(
+      app,
+      "/api/appointments",
+      post({
+        vehicleId: s.vehicleId,
+        orderId: "ord_inexistente",
+        service: "x",
+        ...slotA,
+      }),
+      s.cookie,
+    );
+    expect(bad.res.status).toBe(400);
+  });
+
   it("agenda conflita por box e por mecânico", async () => {
     const { app } = makeApp();
     const s = await shop(app);

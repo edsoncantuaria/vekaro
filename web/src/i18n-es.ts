@@ -3,6 +3,20 @@ import { en } from "./i18n-en";
 
 export const es: Record<Key, string> = {
   ...en,
+  ticketHeading: "Camino de la orden",
+  ticketLead:
+    "Desplace la página: el ticket de la orden avanza por cuatro estaciones, del ingreso a la entrega.",
+  stn1Title: "Ingreso",
+  stn1Body: "Placa, queja y kilometraje registrados; la orden nace abierta.",
+  stn2Title: "Box",
+  stn2Body:
+    "Box y mecánico definidos en la agenda; repuestos y mano de obra entran en la orden.",
+  stn3Title: "Aprobación",
+  stn3Body:
+    "El cliente aprueba el presupuesto por el enlace firmado, sin crear cuenta.",
+  stn4Title: "Entrega",
+  stn4Body: "Pago parcial o total, recibo impreso y orden entregada.",
+  ticketOrder: "Orden",
   tagline: "Patio del taller · cada auto por su patente",
   heroTitle: "Orden abierta, patente en el box, recibo al final.",
   heroBody:
@@ -173,6 +187,7 @@ export const es: Record<Key, string> = {
   service: "Servicio",
   starts: "Empieza",
   ends: "Termina",
+  reschedule: "Reprogramar",
   book: "Agendar",
   cancelAppointment: "Cancelar turno",
   received: "Recibido en el mes",

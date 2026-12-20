@@ -3,24 +3,52 @@
   "slug": "vekaro",
   "descricao": "Oficina mecânica: clientes, veículos com foto e placa, ordens de serviço, orçamento aprovado pelo cliente por link assinado, estoque de peças com baixa automática, agenda de boxes e mecânicos, cobrança 1-12x parcial e recibo.",
   "paleta": [
-    "#F7F8FA fundo",
-    "#FFFFFF superficie/navbar",
-    "#E3E6EA borda fina",
-    "#1A1D21 texto e botao primario",
-    "#5F6B7A texto secundario",
-    "#6D28D9 acento violeta fino"
+    "#CFD5DB campo aço",
+    "#EDF0F2 superfície chapa",
+    "#A3ACB5 borda usinada",
+    "#1A2026 gunmetal barra e landing",
+    "#222A31 cabeçalho de tabela",
+    "#12171C texto",
+    "#46505A texto secundário",
+    "#C62F2F vermelho sinal (ação primária e item ativo)",
+    "#FF7068 vermelho sinal sobre gunmetal (foco, índice ativo)"
   ],
   "fontes": [
-    "Inter"
+    "Archivo Variable 500/600 (títulos, tracking -0.02em, sem caixa alta forçada)",
+    "IBM Plex Sans Variable (interface 13px)",
+    "IBM Plex Mono (placa, número da ordem, status, cabeçalho de tabela)"
   ],
-  "forma": "placa de veiculo como prova na landing clara; boxes numerados em superficie branca",
-  "navegacao": "navbar branca superior com busca por placa, CTA Nova ordem, menu Gestao e conta; barra inferior branca no celular",
+  "forma": "raio 2 (marca e placas 4), bisel interno em vez de sombra, LED de status quadrado, cabeçalho de tabela em gunmetal, CTA retangular sem chanfro, sem faixa de segurança; marca = ícone Gauge do lucide-react em placa grafite 4px",
+  "navegacao": "barra superior gunmetal com abas indexadas 01–05 em mono e barra vermelha que desliza sob a aba ativa; menu Gestão, busca por placa e CTA Nova ordem; barra inferior gunmetal no celular",
   "anti_padrao": [
-    "sidebar saturada",
-    "landing escura decorativa",
-    "fonte display pesada",
-    "painel permanente"
+    "violeta",
+    "sidebar",
+    "fundo branco com filete",
+    "CTA preto",
+    "chip cinza arredondado",
+    "Inter",
+    "grade de cards iguais",
+    "glow/aurora",
+    "ícone genérico de chave inglesa",
+    "amarelo de segurança e faixa amarela/preta",
+    "display condensado em caixa alta",
+    "logo SVG artesanal"
   ],
-  "campo": "fundo #F7F8FA, navbar branca, acento violeta fino #6D28D9",
-  "layout": "Navbar superior (validada contra sidebar: balcao de oficina usa largura plena para tabela de ordens + inspetor, cinco destinos diarios e busca por placa no topo); landing clara com planta do patio em branco; icones Lucide; Inter 13px, raio maximo 6px, botao primario neutro escuro."
+  "campo": "cinza-aço #CFD5DB como fundo de trabalho; gunmetal #1A2026 na barra, no hero da landing, no cabeçalho das tabelas e no box ativo; vermelho sinal #C62F2F só em ação primária, aba ativa, seleção e item ativo (status usa verde, azul-link, âmbar escuro e vermelho de erro)",
+  "layout": "App: barra superior + tabela de ordens com inspetor à direita. Landing: hero gunmetal alinhado à esquerda, caminho da ordem (ticket que avança por 4 estações na rolagem), planta do pátio com régua e 4 boxes, planos em régua única",
+  "movimento": "ticket da ordem percorre entrada→box→aprovação→entrega conforme a rolagem (transform, sticky); placa decodifica ao entrar na tela e ao trocar; holofote do ponteiro nos boxes e planos; CTA magnético leve; agulha e placa percorrem a régua (460 ms); prefers-reduced-motion desliga tudo",
+  "fingerprint": {
+    "layout": "hero gunmetal alinhado à esquerda + caminho da ordem em sticky com ticket em trilho de 4 estações + planta do pátio em régua de 4 boxes + planos em régua única",
+    "tipografia": "Archivo 500/600 sem caixa alta + IBM Plex Sans + IBM Plex Mono",
+    "cor": "cinza-aço frio + gunmetal + vermelho sinal sobrio (sem violeta, sem sálvia, sem amarelo)",
+    "forma": "raio 2, placa/marca 4, bisel, LED quadrado, sem chanfro nem faixa",
+    "navegacao": "barra superior gunmetal com abas indexadas 01–05 e indicador amarelo deslizante",
+    "movimento": "ticket que avança estações na rolagem; placa que decodifica; holofote e CTA magnético"
+  },
+  "contraste_com": {
+    "Velmia": "rail sálvia 76px, Fraunces+Outfit, raio 12/8, linha do dia: difere em layout, tipografia, cor, forma, navegação, movimento (6/6)",
+    "Habora": "sidebar branca de contexto, Inter, chip cinza: difere em layout, tipografia, cor, forma, navegação, movimento (6/6)",
+    "Vekaro anterior": "navbar branca, Inter, CTA preto, filete violeta: difere em 6/6"
+  },
+  "referencias": "Refero Styles: sistema Andercore (steel) — usinagem, aço escovado, sinalização industrial"
 }

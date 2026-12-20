@@ -57,14 +57,16 @@ export function OrdersPanel({
   onChanged,
   initialStatus = "",
   initialQuery = "",
-  createSignal = 0,
+  createRequested = false,
+  onCreateHandled,
 }: {
   locale: Locale;
   toast: ToastFn;
   onChanged: () => void;
   initialStatus?: string;
   initialQuery?: string;
-  createSignal?: number;
+  createRequested?: boolean;
+  onCreateHandled?: () => void;
 }) {
   const [orders, setOrders] = useState<Order[]>([]);
   const [status, setStatus] = useState(initialStatus);
@@ -91,8 +93,10 @@ export function OrdersPanel({
     void load();
   }, [load]);
   useEffect(() => {
-    if (createSignal > 0) setCreating(true);
-  }, [createSignal]);
+    if (!createRequested) return;
+    setCreating(true);
+    onCreateHandled?.();
+  }, [createRequested, onCreateHandled]);
 
   const selected = orders.find((o) => o.id === selectedId);
   return (
