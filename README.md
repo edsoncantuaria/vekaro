@@ -63,3 +63,13 @@ npm run screenshots
 - [Decisions](docs/decisions.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
 
 MIT — see [LICENSE](LICENSE).
+
+## Ecosystem
+
+Complete on its own. Declared integration, where a real flow exists: a lead
+captured in the conversation hub (Ostiva) becomes a customer/vehicle and a
+quote here (`lead.criado`, `proposta.aceita`); order and charge events leave
+as signed webhooks through the webhook bus (Nuncia), for example
+`cobranca.paga`. Today the product is connectable through its HTTP API and
+signed payment webhooks; the sibling connector is not implemented yet and no
+screen depends on it.
