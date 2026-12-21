@@ -1,4 +1,15 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+async function expectTopnavWithoutNumbers(page: Page) {
+  const nav = page.getByRole("navigation", { name: "Vekaro" }).first();
+  await expect(nav).toBeVisible();
+  await expect(nav).not.toHaveText(/\d/);
+  await expect(nav.locator(".idx, .count")).toHaveCount(0);
+  await nav.getByRole("button", { name: "Agenda" }).click();
+  await expect(page.getByRole("heading", { name: "Agenda" })).toBeVisible();
+  await nav.getByRole("button", { name: "Ordens" }).click();
+  await expect(page.getByRole("heading", { name: "Ordens" })).toBeVisible();
+}
 
 test("fluxo completo da oficina: cadastro, ordem, aprovação por link, estoque, cobrança e recibo", async ({
   page,
@@ -8,6 +19,7 @@ test("fluxo completo da oficina: cadastro, ordem, aprovação por link, estoque,
   await expect(
     page.getByRole("heading", { name: /Ordem aberta/ }),
   ).toBeVisible();
+  await expect(page.locator("[title]")).toHaveCount(0);
   await page.getByRole("button", { name: "Abrir oficina" }).first().click();
   await page.getByLabel("Nome", { exact: true }).fill("Edson Exemplo");
   await page.getByLabel("Nome da oficina").fill("Oficina Exemplo E2E");
@@ -16,6 +28,7 @@ test("fluxo completo da oficina: cadastro, ordem, aprovação por link, estoque,
   await page.getByRole("button", { name: "Abrir oficina" }).last().click();
   await expect(page.getByRole("heading", { name: "Ordens" })).toBeVisible();
   await expect(page.getByText("Nenhuma ordem aqui ainda.")).toBeVisible();
+  await expectTopnavWithoutNumbers(page);
   await expect(
     page.locator(".empty-state").getByRole("button", { name: "Nova ordem" }),
   ).toBeVisible();
@@ -146,6 +159,14 @@ test("fluxo completo da oficina: cadastro, ordem, aprovação por link, estoque,
   await page
     .getByRole("button", { name: "Enviar orçamento ao cliente" })
     .click();
+  const sendByEmail = page.getByRole("checkbox", {
+    name: /Enviar também por e-mail/,
+  });
+  const wasChecked = await sendByEmail.isChecked();
+  await page.getByText("Enviar também por e-mail").click();
+  await expect(sendByEmail).toBeChecked({ checked: !wasChecked });
+  await page.getByText("Enviar também por e-mail").click();
+  await expect(sendByEmail).toBeChecked({ checked: wasChecked });
   await page
     .getByRole("button", { name: "Enviar orçamento ao cliente" })
     .last()
@@ -242,6 +263,9 @@ test("fluxo completo da oficina: cadastro, ordem, aprovação por link, estoque,
   await expect(page.getByText("Cancelada").first()).toBeVisible();
   await page.getByRole("button", { name: "Agenda" }).click();
   await expect(page.getByText("Revisão remarcada")).toBeHidden();
+
+  // Com ordens abertas e estoque baixo, a navegação continua sem índice nem contador
+  await expectTopnavWithoutNumbers(page);
 
   // Relatório
   await page.getByRole("button", { name: "Gestão" }).click();

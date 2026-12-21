@@ -59,6 +59,7 @@ export const pt = {
   mechanicsWord: "mecânicos",
   unlimited: "sem limite prático",
   myLanguage: "Idioma",
+  management: "Gestão",
   orders: "Ordens",
   agenda: "Agenda",
   customers: "Clientes",

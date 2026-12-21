@@ -8,6 +8,7 @@ import {
   Select,
   StatusChip,
   Thumb,
+  SubmitButton,
 } from "./components";
 import { useList, type Customer, type Vehicle } from "./shop-shared";
 
@@ -257,13 +258,7 @@ function VehicleModal({
         <button type="button" className="btn" onClick={onClose}>
           {t(locale, "cancel")}
         </button>
-        <button
-          type="button"
-          className="btn primary"
-          onClick={() => void submit()}
-        >
-          {t(locale, "save")}
-        </button>
+        <SubmitButton onSubmit={submit}>{t(locale, "save")}</SubmitButton>
       </div>
     </Modal>
   );

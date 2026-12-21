@@ -12,7 +12,14 @@ import {
   type Locale,
 } from "./api";
 import { t } from "./i18n";
-import { Field, Modal, PhotoField, Select, type ToastFn } from "./components";
+import {
+  Field,
+  Modal,
+  PhotoField,
+  Select,
+  type ToastFn,
+  SubmitButton,
+} from "./components";
 
 export interface PlanInfo {
   name: string;
@@ -259,13 +266,9 @@ function SubscribeModal({
         <button type="button" className="btn" onClick={onClose}>
           {t(locale, "cancel")}
         </button>
-        <button
-          type="button"
-          className="btn primary"
-          onClick={() => void submit()}
-        >
+        <SubmitButton onSubmit={submit}>
           {t(locale, "createCharge")}
-        </button>
+        </SubmitButton>
       </div>
     </Modal>
   );
@@ -364,14 +367,9 @@ export function ShopPanel({
             locale={locale}
           />
         </div>
-        <button
-          type="button"
-          className="btn primary"
-          style={{ marginTop: 16 }}
-          onClick={() => void submit()}
-        >
+        <SubmitButton style={{ marginTop: 16 }} onSubmit={submit}>
           {t(locale, "saveShop")}
-        </button>
+        </SubmitButton>
       </div>
     </>
   );

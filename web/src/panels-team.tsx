@@ -1,7 +1,14 @@
 import { useState } from "react";
 import { del, post, put, type Locale } from "./api";
 import { t } from "./i18n";
-import { Field, Modal, PhotoField, Thumb } from "./components";
+import {
+  Checkbox,
+  Field,
+  Modal,
+  PhotoField,
+  Thumb,
+  SubmitButton,
+} from "./components";
 import { useList, type Bay, type Mechanic } from "./shop-shared";
 
 export function TeamPanel({ locale }: { locale: Locale }) {
@@ -217,29 +224,18 @@ function MechanicModal({
             locale={locale}
           />
         </div>
-        <label className="field">
-          <span>
-            <input
-              type="checkbox"
-              style={{ width: "auto", minHeight: 0, marginRight: 8 }}
-              checked={form.active}
-              onChange={(e) => setForm({ ...form, active: e.target.checked })}
-            />
-            {t(locale, "active")}
-          </span>
-        </label>
+        <Checkbox
+          checked={form.active}
+          onChange={(active) => setForm({ ...form, active })}
+        >
+          {t(locale, "active")}
+        </Checkbox>
       </div>
       <div className="modal-foot">
         <button type="button" className="btn" onClick={onClose}>
           {t(locale, "cancel")}
         </button>
-        <button
-          type="button"
-          className="btn primary"
-          onClick={() => void submit()}
-        >
-          {t(locale, "save")}
-        </button>
+        <SubmitButton onSubmit={submit}>{t(locale, "save")}</SubmitButton>
       </div>
     </Modal>
   );
@@ -299,13 +295,7 @@ function BayModal({
         <button type="button" className="btn" onClick={onClose}>
           {t(locale, "cancel")}
         </button>
-        <button
-          type="button"
-          className="btn primary"
-          onClick={() => void submit()}
-        >
-          {t(locale, "save")}
-        </button>
+        <SubmitButton onSubmit={submit}>{t(locale, "save")}</SubmitButton>
       </div>
     </Modal>
   );

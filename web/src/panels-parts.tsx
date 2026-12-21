@@ -8,7 +8,7 @@ import {
   type Locale,
 } from "./api";
 import { t } from "./i18n";
-import { Field, Modal, PhotoField, Thumb } from "./components";
+import { Field, Modal, PhotoField, Thumb, SubmitButton } from "./components";
 import { useList, type Part } from "./shop-shared";
 
 export function PartsPanel({ locale }: { locale: Locale }) {
@@ -235,13 +235,7 @@ function PartModal({
         <button type="button" className="btn" onClick={onClose}>
           {t(locale, "cancel")}
         </button>
-        <button
-          type="button"
-          className="btn primary"
-          onClick={() => void submit()}
-        >
-          {t(locale, "save")}
-        </button>
+        <SubmitButton onSubmit={submit}>{t(locale, "save")}</SubmitButton>
       </div>
     </Modal>
   );

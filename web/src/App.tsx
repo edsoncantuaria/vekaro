@@ -204,29 +204,16 @@ export default function App() {
           <span className="shop-name">{boot.company.name}</span>
         </div>
         <nav className="topnav" aria-label="Vekaro">
-          {NAV.filter((n) => n.group !== "Gestão").map((n, i) => {
-            return (
-              <button
-                type="button"
-                key={n.view}
-                className={
-                  view === n.view ? "topnav-item active" : "topnav-item"
-                }
-                onClick={() => setView(n.view)}
-              >
-                <span className="idx" aria-hidden="true">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                {t(locale, n.key)}
-                {n.view === "orders" && boot.usage.openOrders > 0 && (
-                  <span className="count">{boot.usage.openOrders}</span>
-                )}
-                {n.view === "parts" && boot.usage.lowStock > 0 && (
-                  <span className="count">{boot.usage.lowStock}</span>
-                )}
-              </button>
-            );
-          })}
+          {NAV.filter((n) => n.group !== "Gestão").map((n) => (
+            <button
+              type="button"
+              key={n.view}
+              className={view === n.view ? "topnav-item active" : "topnav-item"}
+              onClick={() => setView(n.view)}
+            >
+              {t(locale, n.key)}
+            </button>
+          ))}
           <div className="topnav-menu">
             <button
               type="button"
@@ -239,7 +226,7 @@ export default function App() {
               aria-expanded={menuOpen === "gestao"}
               onClick={() => setMenuOpen(menuOpen === "gestao" ? "" : "gestao")}
             >
-              Gestão
+              {t(locale, "management")}
               <ChevronDown size={14} aria-hidden="true" />
             </button>
             {menuOpen === "gestao" && (

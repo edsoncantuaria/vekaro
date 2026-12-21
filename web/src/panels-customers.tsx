@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { del, post, put, type Locale } from "./api";
 import { t } from "./i18n";
-import { Field, Modal, PhotoField, Thumb } from "./components";
+import { Field, Modal, PhotoField, Thumb, SubmitButton } from "./components";
 import { useList, type Customer } from "./shop-shared";
 
 export function CustomersPanel({ locale }: { locale: Locale }) {
@@ -207,13 +207,7 @@ function CustomerModal({
         <button type="button" className="btn" onClick={onClose}>
           {t(locale, "cancel")}
         </button>
-        <button
-          type="button"
-          className="btn primary"
-          onClick={() => void submit()}
-        >
-          {t(locale, "save")}
-        </button>
+        <SubmitButton onSubmit={submit}>{t(locale, "save")}</SubmitButton>
       </div>
     </Modal>
   );

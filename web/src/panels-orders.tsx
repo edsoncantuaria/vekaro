@@ -17,6 +17,7 @@ import {
   StatusChip,
   Thumb,
   type ToastFn,
+  SubmitButton,
 } from "./components";
 import { Inspector } from "./inspector";
 
@@ -245,6 +246,7 @@ function NewOrderModal({
   const [km, setKm] = useState("");
   const [promisedAt, setPromisedAt] = useState("");
   const [error, setError] = useState("");
+  const [vehicleError, setVehicleError] = useState("");
   useEffect(() => {
     void (async () => {
       const [v, m, b] = await Promise.all([
@@ -259,7 +261,7 @@ function NewOrderModal({
   }, []);
   async function submit() {
     if (!vehicleId) {
-      setError(t(locale, "chooseVehicle"));
+      setVehicleError(t(locale, "chooseVehicle"));
       return;
     }
     try {
@@ -282,11 +284,15 @@ function NewOrderModal({
       {error && <div className="error-box">{error}</div>}
       <div className="form-grid">
         <div className="full">
-          <Field label={t(locale, "vehicle")}>
+          <Field label={t(locale, "vehicle")} error={vehicleError}>
             <Select
               ariaLabel={t(locale, "vehicle")}
               value={vehicleId}
-              onChange={setVehicleId}
+              invalid={Boolean(vehicleError)}
+              onChange={(v) => {
+                setVehicleId(v);
+                setVehicleError("");
+              }}
               options={[
                 { value: "", label: t(locale, "chooseVehicle") },
                 ...vehicles.map((v) => ({
@@ -345,13 +351,9 @@ function NewOrderModal({
         <button type="button" className="btn" onClick={onClose}>
           {t(locale, "cancel")}
         </button>
-        <button
-          type="button"
-          className="btn primary"
-          onClick={() => void submit()}
-        >
+        <SubmitButton onSubmit={submit}>
           {t(locale, "createOrder")}
-        </button>
+        </SubmitButton>
       </div>
     </Modal>
   );

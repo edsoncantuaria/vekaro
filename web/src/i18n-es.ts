@@ -65,6 +65,7 @@ export const es: Record<Key, string> = {
   mechanicsWord: "mecánicos",
   unlimited: "sin límite práctico",
   myLanguage: "Idioma",
+  management: "Gestión",
   orders: "Órdenes",
   agenda: "Agenda",
   customers: "Clientes",

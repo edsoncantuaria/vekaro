@@ -10,7 +10,14 @@ import {
   type Order,
 } from "./api";
 import { t } from "./i18n";
-import { Field, Modal, Select, type ToastFn } from "./components";
+import {
+  Checkbox,
+  Field,
+  Modal,
+  Select,
+  type ToastFn,
+  SubmitButton,
+} from "./components";
 import type { PartRef } from "./panels-orders";
 
 export function AddItemModal({
@@ -116,13 +123,7 @@ export function AddItemModal({
         <button type="button" className="btn" onClick={onClose}>
           {t(locale, "cancel")}
         </button>
-        <button
-          type="button"
-          className="btn primary"
-          onClick={() => void submit()}
-        >
-          {t(locale, "addItem")}
-        </button>
+        <SubmitButton onSubmit={submit}>{t(locale, "addItem")}</SubmitButton>
       </div>
     </Modal>
   );
@@ -169,29 +170,19 @@ export function QuoteModal({
             {order.customerName} · {plateFmt(order.plate)} ·{" "}
             {money(order.totalCents, locale)}
           </p>
-          <label className="field" style={{ marginTop: 12 }}>
-            <span>
-              <input
-                type="checkbox"
-                style={{ width: "auto", minHeight: 0, marginRight: 8 }}
-                checked={sendEmail}
-                onChange={(e) => setSendEmail(e.target.checked)}
-              />
+          <div style={{ marginTop: 12 }}>
+            <Checkbox checked={sendEmail} onChange={setSendEmail}>
               {t(locale, "sendByEmail")}
               {order.customerEmail ? ` (${order.customerEmail})` : ""}
-            </span>
-          </label>
+            </Checkbox>
+          </div>
           <div className="modal-foot">
             <button type="button" className="btn" onClick={onClose}>
               {t(locale, "cancel")}
             </button>
-            <button
-              type="button"
-              className="btn primary"
-              onClick={() => void generate()}
-            >
+            <SubmitButton onSubmit={generate}>
               {t(locale, "sendQuote")}
-            </button>
+            </SubmitButton>
           </div>
         </>
       ) : (
@@ -289,13 +280,7 @@ export function PaymentModal({
         <button type="button" className="btn" onClick={onClose}>
           {t(locale, "cancel")}
         </button>
-        <button
-          type="button"
-          className="btn primary"
-          onClick={() => void submit()}
-        >
-          {t(locale, "save")}
-        </button>
+        <SubmitButton onSubmit={submit}>{t(locale, "save")}</SubmitButton>
       </div>
     </Modal>
   );
@@ -369,13 +354,9 @@ export function ChargeModal({
         <button type="button" className="btn" onClick={onClose}>
           {t(locale, "cancel")}
         </button>
-        <button
-          type="button"
-          className="btn primary"
-          onClick={() => void submit()}
-        >
+        <SubmitButton onSubmit={submit}>
           {t(locale, "createCharge")}
-        </button>
+        </SubmitButton>
       </div>
     </Modal>
   );

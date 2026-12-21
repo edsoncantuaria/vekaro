@@ -1,5 +1,11 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ChevronDown, Gauge } from "lucide-react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
+import { Check, ChevronDown, Gauge } from "lucide-react";
 import type { Locale } from "./api";
 import { statusKey, t } from "./i18n";
 
@@ -40,12 +46,25 @@ export function Logo({ size = 22 }: { size?: number }) {
 export function StatusChip({
   status,
   locale,
+  stamp = false,
 }: {
   status: string;
   locale: Locale;
+  /** Carimbo ao mudar de status (só depois da montagem, nunca na primeira renderização). */
+  stamp?: boolean;
 }) {
+  const [stamps, setStamps] = useState(0);
+  const last = useRef(status);
+  useEffect(() => {
+    if (!stamp || last.current === status) return;
+    last.current = status;
+    setStamps((n) => n + 1);
+  }, [status, stamp]);
   return (
-    <span className={`chip st-${status}`}>
+    <span
+      key={stamps}
+      className={`chip st-${status}${stamps > 0 ? " stamped" : ""}`}
+    >
       <span className="dot" aria-hidden="true" />
       {t(locale, statusKey(status))}
     </span>
@@ -54,15 +73,81 @@ export function StatusChip({
 
 export function Field({
   label,
+  error,
   children,
 }: {
   label: string;
+  error?: string;
   children: ReactNode;
 }) {
   return (
     <label className="field">
       <span>{label}</span>
       {children}
+      {error && (
+        <span className="field-error" role="alert">
+          {error}
+        </span>
+      )}
+    </label>
+  );
+}
+
+/** Botão primário de envio: trava durante a chamada para evitar clique duplo. */
+export function SubmitButton({
+  onSubmit,
+  style,
+  children,
+}: {
+  onSubmit: () => void | Promise<void>;
+  style?: CSSProperties;
+  children: ReactNode;
+}) {
+  const [busy, setBusy] = useState(false);
+  return (
+    <button
+      type="button"
+      className="btn primary"
+      style={style}
+      disabled={busy}
+      aria-busy={busy}
+      onClick={() => {
+        if (busy) return;
+        setBusy(true);
+        void Promise.resolve(onSubmit()).finally(() => setBusy(false));
+      }}
+    >
+      {children}
+    </button>
+  );
+}
+
+/** Caixa de seleção própria: input nativo oculto (teclado, espaço, leitor de tela)
+ *  e caixa desenhada na identidade; a linha inteira é o alvo de toque. */
+export function Checkbox({
+  checked,
+  onChange,
+  children,
+  disabled = false,
+}: {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  children: ReactNode;
+  disabled?: boolean;
+}) {
+  return (
+    <label className={disabled ? "check disabled" : "check"}>
+      <input
+        type="checkbox"
+        className="check-input"
+        checked={checked}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.checked)}
+      />
+      <span className="check-box" aria-hidden="true">
+        <Check size={14} strokeWidth={3} />
+      </span>
+      <span className="check-label">{children}</span>
     </label>
   );
 }
@@ -77,12 +162,14 @@ export function Select({
   onChange,
   ariaLabel,
   disabled = false,
+  invalid = false,
 }: {
   value: string;
   options: Option[];
   onChange: (v: string) => void;
   ariaLabel: string;
   disabled?: boolean;
+  invalid?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -103,6 +190,7 @@ export function Select({
         aria-label={ariaLabel}
         aria-haspopup="listbox"
         aria-expanded={open}
+        aria-invalid={invalid || undefined}
         disabled={disabled}
         onClick={() => setOpen(!open)}
       >

@@ -10,7 +10,14 @@ import {
   type Order,
 } from "./api";
 import { t } from "./i18n";
-import { DateTimeField, Field, Menu, Modal, Select } from "./components";
+import {
+  DateTimeField,
+  Field,
+  Menu,
+  Modal,
+  Select,
+  SubmitButton,
+} from "./components";
 import { useList, type Bay, type Mechanic, type Vehicle } from "./shop-shared";
 
 interface Appointment {
@@ -319,13 +326,9 @@ function AppointmentModal({
         <button type="button" className="btn" onClick={onClose}>
           {t(locale, "cancel")}
         </button>
-        <button
-          type="button"
-          className="btn primary"
-          onClick={() => void submit()}
-        >
+        <SubmitButton onSubmit={submit}>
           {t(locale, appointment ? "save" : "book")}
-        </button>
+        </SubmitButton>
       </div>
     </Modal>
   );
