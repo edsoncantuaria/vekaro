@@ -90,8 +90,8 @@ try {
     "/api/company",
     {
       name: "Oficina Exemplo",
-      document: "12.345.678/0001-90",
-      phone: "21 99999-0000",
+      document: "11.222.333/0001-81",
+      phone: "(21) 99999-0000",
       address: "Rua das Oficinas, 120 — Rio de Janeiro/RJ",
       logo: "",
       photo: facadePhoto,
@@ -100,18 +100,18 @@ try {
   );
   const marina = await api("/api/customers", {
     name: "Marina Duarte",
-    phone: "21 98888-1111",
+    phone: "(21) 98888-1111",
     email: "marina@exemplo.com.br",
-    document: "123.456.789-00",
+    document: "529.982.247-25",
   });
   const roberto = await api("/api/customers", {
     name: "Roberto Sales",
-    phone: "21 97777-2222",
+    phone: "(21) 97777-2222",
     email: "roberto@exemplo.com.br",
   });
   const ana = await api("/api/customers", {
     name: "Ana Beatriz Lima",
-    phone: "21 96666-3333",
+    phone: "(21) 96666-3333",
     email: "ana@exemplo.com.br",
   });
   const toro = await api("/api/vehicles", {
@@ -177,12 +177,12 @@ try {
   const carlos = await api("/api/mechanics", {
     name: "Carlos Mecânico",
     specialty: "Freios e suspensão",
-    phone: "21 95555-4444",
+    phone: "(21) 95555-4444",
   });
   const julia = await api("/api/mechanics", {
     name: "Júlia Santos",
     specialty: "Injeção eletrônica",
-    phone: "21 94444-5555",
+    phone: "(21) 94444-5555",
   });
   const box1 = await api("/api/bays", { name: "Box 1", kind: "Elevador" });
   const box2 = await api("/api/bays", { name: "Box 2", kind: "Alinhamento" });

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { overlaps } from "./domain.js";
 import { body, requireSession, type AppDeps } from "./context.js";
 import { HttpError, id, nowIso } from "./util.js";
+import { assertShopRefs } from "./orders-shared.js";
 
 const str = (max: number) => z.string().max(max).default("");
 
@@ -102,6 +103,7 @@ export function registerAgendaRoutes(app: Hono, deps: AppDeps) {
       )
     )
       throw new HttpError(400, "Escolha uma ordem desse veículo.");
+    assertShopRefs(db, s.company.id, d);
     assertSlotFree(s.company.id, d);
     const aid = id("apt");
     db.run(
@@ -132,6 +134,7 @@ export function registerAgendaRoutes(app: Hono, deps: AppDeps) {
       )
     )
       throw new HttpError(404, "Agendamento não encontrado ou já encerrado.");
+    assertShopRefs(db, s.company.id, d);
     assertSlotFree(s.company.id, d, aid);
     db.run(
       `UPDATE appointments SET mechanic_id = ?, bay_id = ?, service = ?, starts_at = ?, ends_at = ?
@@ -141,6 +144,24 @@ export function registerAgendaRoutes(app: Hono, deps: AppDeps) {
       d.service,
       d.startsAt,
       d.endsAt,
+      aid,
+      s.company.id,
+    );
+    return c.json({ ok: true });
+  });
+  app.post("/api/appointments/:id/done", (c) => {
+    const s = requireSession(deps, c);
+    const aid = c.req.param("id");
+    if (
+      !db.get(
+        "SELECT id FROM appointments WHERE id = ? AND company_id = ? AND status = 'booked'",
+        aid,
+        s.company.id,
+      )
+    )
+      throw new HttpError(404, "Agendamento não encontrado ou já encerrado.");
+    db.run(
+      "UPDATE appointments SET status = 'done' WHERE id = ? AND company_id = ?",
       aid,
       s.company.id,
     );

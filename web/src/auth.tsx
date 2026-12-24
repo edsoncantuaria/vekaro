@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { post, type Locale } from "./api";
+import { errorText, post, type Locale } from "./api";
 import { t } from "./i18n";
 import { Field, Modal } from "./components";
 
@@ -26,6 +26,7 @@ export function AuthModal({
   });
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [busy, setBusy] = useState(false);
   const set = (k: string, v: string) => setForm({ ...form, [k]: v });
   const title =
     mode === "register"
@@ -36,7 +37,10 @@ export function AuthModal({
           ? t(locale, "newPassword")
           : t(locale, "loginTitle");
   async function submit() {
+    if (busy) return;
+    setBusy(true);
     setError("");
+    setNotice("");
     try {
       if (mode === "register")
         await post("/api/auth/register", { ...form, locale });
@@ -59,12 +63,18 @@ export function AuthModal({
       }
       onDone();
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(errorText(e));
+    } finally {
+      setBusy(false);
     }
   }
   return (
     <Modal title={title} onClose={onClose}>
-      {error && <div className="error-box">{error}</div>}
+      {error && (
+        <div className="error-box" role="alert">
+          {error}
+        </div>
+      )}
       {notice && <div className="notice-box">{notice}</div>}
       <form
         onSubmit={(e) => {
@@ -119,7 +129,15 @@ export function AuthModal({
             />
           </Field>
         )}
-        <button type="submit" className="btn primary">
+        {(mode === "register" || mode === "reset") && (
+          <p className="field-hint">{t(locale, "passwordHint")}</p>
+        )}
+        <button
+          type="submit"
+          className="btn primary"
+          disabled={busy}
+          aria-busy={busy}
+        >
           {mode === "register"
             ? t(locale, "start")
             : mode === "forgot"

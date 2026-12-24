@@ -1,57 +1,74 @@
-import { useEffect, useState } from "react";
-import {
-  api,
-  dateFmt,
-  del,
-  plateFmt,
-  post,
-  put,
-  type Locale,
-  type Order,
-} from "./api";
+import { useState } from "react";
+import { del, errorText, plateFmt, post, type Locale } from "./api";
 import { t } from "./i18n";
-import {
-  DateTimeField,
-  Field,
-  Menu,
-  Modal,
-  Select,
-  SubmitButton,
-} from "./components";
-import { useList, type Bay, type Mechanic, type Vehicle } from "./shop-shared";
+import { ConfirmDialog, DateTimeField, Menu, Select } from "./components";
+import { mechanicLabel, useList, type Bay, type Mechanic } from "./shop-shared";
+import { BayModal, MechanicModal } from "./team-modals";
+import { AppointmentModal, type Appointment } from "./appointment-modal";
+import { dayKey, localInput, timeFmt } from "./dates";
+import { LoadError } from "./parts-ui";
+import { useToast } from "./feedback";
 
-interface Appointment {
-  id: string;
-  vehicleId: string;
-  mechanicId: string | null;
-  bayId: string | null;
-  orderId: string | null;
-  plate: string;
-  brand: string;
-  model: string;
-  customerName: string;
-  mechanicName: string | null;
-  bayName: string | null;
-  service: string;
-  startsAt: string;
-  endsAt: string;
-  status: string;
-}
+const WINDOW_DAYS = 14;
+
+const startOfDay = (date: Date) =>
+  new Date(date.getFullYear(), date.getMonth(), date.getDate());
+const addDays = (date: Date, days: number) =>
+  new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+
 export function AgendaPanel({ locale }: { locale: Locale }) {
+  const toast = useToast();
   const [creating, setCreating] = useState(false);
+  const [adding, setAdding] = useState<"" | "mechanic" | "bay">("");
   const [editing, setEditing] = useState<Appointment | null>(null);
-  const from = new Date();
-  from.setHours(0, 0, 0, 0);
-  const to = new Date(from.getTime() + 14 * 24 * 3600 * 1000);
-  const { rows, error, load } = useList<Appointment>(
+  const [cancelling, setCancelling] = useState<Appointment | null>(null);
+  /** Única fonte do período: as setas, "Hoje" e o calendário mexem só aqui. */
+  const [from, setFrom] = useState(() => startOfDay(new Date()));
+  const [bayId, setBayId] = useState("");
+  const [mechanicId, setMechanicId] = useState("");
+  const to = addDays(from, WINDOW_DAYS);
+  const { rows, error, loading, load } = useList<Appointment>(
     `/api/appointments?from=${encodeURIComponent(from.toISOString())}&to=${encodeURIComponent(to.toISOString())}`,
     "appointments",
   );
+  const mechanics = useList<Mechanic>("/api/mechanics", "mechanics");
+  const bays = useList<Bay>("/api/bays", "bays");
+  const visible = rows.filter(
+    (a) =>
+      (!bayId || a.bayId === bayId) &&
+      (!mechanicId || a.mechanicId === mechanicId),
+  );
   const byDay = new Map<string, Appointment[]>();
-  for (const a of rows) {
-    const day = a.startsAt.slice(0, 10);
+  for (const a of visible) {
+    const day = dayKey(a.startsAt);
     byDay.set(day, [...(byDay.get(day) ?? []), a]);
   }
+  const shortDate = (date: Date) =>
+    date.toLocaleDateString(locale, { day: "2-digit", month: "short" });
+
+  async function change(run: () => Promise<unknown>, done: string) {
+    try {
+      await run();
+      toast.success(done);
+    } catch (e) {
+      toast.error(errorText(e));
+    }
+    await load();
+  }
+  /** O modal pode ter cadastrado mecânico ou box: os filtros acompanham. */
+  function closeModal() {
+    setCreating(false);
+    setEditing(null);
+    void mechanics.load();
+    void bays.load();
+  }
+  /** Depois de salvar, a agenda mostra o dia do agendamento. */
+  function showDay(startsAt: string) {
+    const day = startOfDay(new Date(startsAt));
+    if (day < from || day >= to) setFrom(day);
+    else void load();
+  }
+
   return (
     <>
       <div className="main-head">
@@ -65,10 +82,89 @@ export function AgendaPanel({ locale }: { locale: Locale }) {
           {t(locale, "newAppointment")}
         </button>
       </div>
-      {error && <div className="error-box">{error}</div>}
-      {rows.length === 0 ? (
+      <div className="toolbar agenda-toolbar">
+        <button
+          type="button"
+          className="btn"
+          aria-label={t(locale, "prevPeriod")}
+          onClick={() => setFrom(addDays(from, -WINDOW_DAYS))}
+        >
+          ‹
+        </button>
+        <button
+          type="button"
+          className="btn"
+          onClick={() => setFrom(startOfDay(new Date()))}
+        >
+          {t(locale, "today")}
+        </button>
+        <button
+          type="button"
+          className="btn"
+          aria-label={t(locale, "nextPeriod")}
+          onClick={() => setFrom(addDays(from, WINDOW_DAYS))}
+        >
+          ›
+        </button>
+        <span className="range-label" aria-live="polite">
+          {shortDate(from)} – {shortDate(addDays(to, -1))}
+        </span>
+        <span className="spacer" />
+        <div className="toolbar-date">
+          <DateTimeField
+            label={t(locale, "goToDate")}
+            value={localInput(from)}
+            onChange={(value) => setFrom(startOfDay(new Date(value)))}
+            locale={locale}
+            dateOnly
+          />
+        </div>
+        <Select
+          ariaLabel={t(locale, "filterBay")}
+          value={bayId}
+          onChange={setBayId}
+          options={[
+            { value: "", label: t(locale, "allBays") },
+            ...bays.rows.map((b) => ({ value: b.id, label: b.name })),
+          ]}
+          action={
+            bays.empty
+              ? {
+                  note: t(locale, "noBayYet"),
+                  label: t(locale, "newBay"),
+                  onSelect: () => setAdding("bay"),
+                }
+              : undefined
+          }
+        />
+        <Select
+          ariaLabel={t(locale, "filterMechanic")}
+          value={mechanicId}
+          onChange={setMechanicId}
+          options={[
+            { value: "", label: t(locale, "allMechanics") },
+            ...mechanics.rows.map((m) => ({
+              value: m.id,
+              label: mechanicLabel(m, locale),
+            })),
+          ]}
+          action={
+            mechanics.empty
+              ? {
+                  note: t(locale, "noMechanicYet"),
+                  label: t(locale, "newMechanic"),
+                  onSelect: () => setAdding("mechanic"),
+                }
+              : undefined
+          }
+        />
+      </div>
+      {error && <LoadError message={error} onRetry={() => void load()} />}
+      {loading ? (
+        <div className="panel empty-state">{t(locale, "loading")}</div>
+      ) : visible.length === 0 ? (
         <div className="panel empty-state">
-          <p>{t(locale, "empty")}</p>
+          <p>{t(locale, error ? "loadFailed" : "noAppointments")}</p>
           <button
             type="button"
             className="btn primary"
@@ -81,10 +177,11 @@ export function AgendaPanel({ locale }: { locale: Locale }) {
         [...byDay.entries()].map(([day, items]) => (
           <div className="agenda-day" key={day}>
             <h3>
-              {new Date(`${day}T12:00:00`).toLocaleDateString(
-                locale === "pt-BR" ? "pt-BR" : locale,
-                { weekday: "long", day: "2-digit", month: "long" },
-              )}
+              {new Date(`${day}T12:00:00`).toLocaleDateString(locale, {
+                weekday: "long",
+                day: "2-digit",
+                month: "long",
+              })}
             </h3>
             <div className="panel table-wrap">
               <table>
@@ -102,8 +199,8 @@ export function AgendaPanel({ locale }: { locale: Locale }) {
                   {items.map((a) => (
                     <tr key={a.id}>
                       <td className="strong">
-                        {dateFmt(a.startsAt, locale).slice(-5)}–
-                        {dateFmt(a.endsAt, locale).slice(-5)}
+                        {timeFmt(a.startsAt, locale)}–
+                        {timeFmt(a.endsAt, locale)}
                       </td>
                       <td>
                         <span className="strong">{plateFmt(a.plate)}</span>{" "}
@@ -115,23 +212,39 @@ export function AgendaPanel({ locale }: { locale: Locale }) {
                       <td>{a.bayName ?? "—"}</td>
                       <td>{a.mechanicName ?? "—"}</td>
                       <td className="num">
-                        <Menu
-                          ariaLabel={t(locale, "moreActions")}
-                          items={[
-                            {
-                              label: t(locale, "reschedule"),
-                              onSelect: () => setEditing(a),
-                            },
-                            {
-                              label: t(locale, "cancelAppointment"),
-                              danger: true,
-                              onSelect: () =>
-                                void del(`/api/appointments/${a.id}`).then(() =>
-                                  load(),
-                                ),
-                            },
-                          ]}
-                        />
+                        {a.status === "done" ? (
+                          <span className="chip st-delivered">
+                            <span className="dot" aria-hidden="true" />
+                            {t(locale, "done")}
+                          </span>
+                        ) : (
+                          <Menu
+                            ariaLabel={t(locale, "moreActions")}
+                            items={[
+                              {
+                                label: t(locale, "reschedule"),
+                                onSelect: () => setEditing(a),
+                              },
+                              {
+                                label: t(locale, "markDone"),
+                                onSelect: () =>
+                                  void change(
+                                    () =>
+                                      post(
+                                        `/api/appointments/${a.id}/done`,
+                                        {},
+                                      ),
+                                    t(locale, "saved"),
+                                  ),
+                              },
+                              {
+                                label: t(locale, "cancelAppointment"),
+                                danger: true,
+                                onSelect: () => setCancelling(a),
+                              },
+                            ]}
+                          />
+                        )}
                       </td>
                     </tr>
                   ))}
@@ -145,191 +258,50 @@ export function AgendaPanel({ locale }: { locale: Locale }) {
         <AppointmentModal
           locale={locale}
           appointment={editing}
-          onClose={() => {
-            setCreating(false);
-            setEditing(null);
-          }}
-          onDone={() => {
-            setCreating(false);
-            setEditing(null);
-            void load();
+          onClose={closeModal}
+          onDone={(startsAt) => {
+            closeModal();
+            toast.success(t(locale, "appointmentSaved"));
+            showDay(startsAt);
           }}
         />
       )}
+      {adding === "mechanic" && (
+        <MechanicModal
+          locale={locale}
+          mechanic={null}
+          onClose={() => setAdding("")}
+          onDone={() => {
+            setAdding("");
+            void mechanics.load();
+          }}
+        />
+      )}
+      {adding === "bay" && (
+        <BayModal
+          locale={locale}
+          bay={null}
+          onClose={() => setAdding("")}
+          onDone={() => {
+            setAdding("");
+            void bays.load();
+          }}
+        />
+      )}
+      {cancelling && (
+        <ConfirmDialog
+          title={t(locale, "cancelAppointment")}
+          text={`${plateFmt(cancelling.plate)} · ${timeFmt(cancelling.startsAt, locale)} — ${t(locale, "confirmCancelAppointment")}`}
+          confirmLabel={t(locale, "cancelAppointment")}
+          onClose={() => setCancelling(null)}
+          onConfirm={() =>
+            change(
+              () => del(`/api/appointments/${cancelling.id}`),
+              t(locale, "appointmentCancelled"),
+            )
+          }
+        />
+      )}
     </>
-  );
-}
-
-function AppointmentModal({
-  locale,
-  appointment,
-  onClose,
-  onDone,
-}: {
-  locale: Locale;
-  appointment: Appointment | null;
-  onClose: () => void;
-  onDone: () => void;
-}) {
-  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
-  const [mechanics, setMechanics] = useState<Mechanic[]>([]);
-  const [bays, setBays] = useState<Bay[]>([]);
-  const [orders, setOrders] = useState<Order[]>([]);
-  const [vehicleId, setVehicleId] = useState(appointment?.vehicleId ?? "");
-  const [orderId, setOrderId] = useState(appointment?.orderId ?? "");
-  const [mechanicId, setMechanicId] = useState(appointment?.mechanicId ?? "");
-  const [bayId, setBayId] = useState(appointment?.bayId ?? "");
-  const [service, setService] = useState(appointment?.service ?? "");
-  const today = new Date();
-  today.setHours(9, 0, 0, 0);
-  const pad = (n: number) => String(n).padStart(2, "0");
-  const local = (d: Date) =>
-    `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-  const [startsAt, setStartsAt] = useState(
-    local(appointment ? new Date(appointment.startsAt) : today),
-  );
-  const [endsAt, setEndsAt] = useState(
-    local(
-      appointment
-        ? new Date(appointment.endsAt)
-        : new Date(today.getTime() + 3600 * 1000),
-    ),
-  );
-  const [error, setError] = useState("");
-  useEffect(() => {
-    void Promise.all([
-      api<{ vehicles: Vehicle[] }>("/api/vehicles"),
-      api<{ mechanics: Mechanic[] }>("/api/mechanics"),
-      api<{ bays: Bay[] }>("/api/bays"),
-      api<{ orders: Order[] }>("/api/orders"),
-    ])
-      .then(([v, m, b, o]) => {
-        setVehicles(v.vehicles);
-        setMechanics(m.mechanics);
-        setBays(b.bays);
-        setOrders(o.orders);
-        if (!appointment && v.vehicles[0]) setVehicleId(v.vehicles[0].id);
-      })
-      .catch((e: Error) => setError(e.message));
-  }, [appointment]);
-  const openOrders = orders.filter(
-    (o) =>
-      o.vehicleId === vehicleId &&
-      !["delivered", "cancelled"].includes(o.status),
-  );
-  async function submit() {
-    try {
-      const slot = {
-        mechanicId: mechanicId || null,
-        bayId: bayId || null,
-        service,
-        startsAt: new Date(startsAt).toISOString(),
-        endsAt: new Date(endsAt).toISOString(),
-      };
-      if (appointment) await put(`/api/appointments/${appointment.id}`, slot);
-      else
-        await post("/api/appointments", {
-          ...slot,
-          vehicleId,
-          orderId: orderId || null,
-        });
-      onDone();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
-    }
-  }
-  return (
-    <Modal
-      title={t(locale, appointment ? "reschedule" : "newAppointment")}
-      onClose={onClose}
-    >
-      {error && <div className="error-box">{error}</div>}
-      <div className="form-grid">
-        <div className="full">
-          <Field label={t(locale, "vehicle")}>
-            <Select
-              ariaLabel={t(locale, "vehicle")}
-              value={vehicleId}
-              onChange={(v) => {
-                setVehicleId(v);
-                setOrderId("");
-              }}
-              disabled={!!appointment}
-              options={vehicles.map((v) => ({
-                value: v.id,
-                label: `${plateFmt(v.plate)} · ${v.brand} ${v.model} · ${v.customerName}`,
-              }))}
-            />
-          </Field>
-        </div>
-        <div className="full">
-          <Field label={t(locale, "order")}>
-            <Select
-              ariaLabel={t(locale, "order")}
-              value={orderId}
-              onChange={setOrderId}
-              disabled={!!appointment}
-              options={[
-                { value: "", label: t(locale, "none") },
-                ...openOrders.map((o) => ({
-                  value: o.id,
-                  label: `#${o.number} · ${o.complaint || o.plate}`,
-                })),
-              ]}
-            />
-          </Field>
-        </div>
-        <Field label={t(locale, "mechanic")}>
-          <Select
-            ariaLabel={t(locale, "mechanic")}
-            value={mechanicId}
-            onChange={setMechanicId}
-            options={[
-              { value: "", label: t(locale, "none") },
-              ...mechanics.map((m) => ({ value: m.id, label: m.name })),
-            ]}
-          />
-        </Field>
-        <Field label={t(locale, "bay")}>
-          <Select
-            ariaLabel={t(locale, "bay")}
-            value={bayId}
-            onChange={setBayId}
-            options={[
-              { value: "", label: t(locale, "none") },
-              ...bays.map((b) => ({ value: b.id, label: b.name })),
-            ]}
-          />
-        </Field>
-        <DateTimeField
-          label={t(locale, "starts")}
-          value={startsAt}
-          onChange={setStartsAt}
-          locale={locale}
-        />
-        <DateTimeField
-          label={t(locale, "ends")}
-          value={endsAt}
-          onChange={setEndsAt}
-          locale={locale}
-        />
-        <div className="full">
-          <Field label={t(locale, "service")}>
-            <input
-              value={service}
-              onChange={(e) => setService(e.target.value)}
-            />
-          </Field>
-        </div>
-      </div>
-      <div className="modal-foot">
-        <button type="button" className="btn" onClick={onClose}>
-          {t(locale, "cancel")}
-        </button>
-        <SubmitButton onSubmit={submit}>
-          {t(locale, appointment ? "save" : "book")}
-        </SubmitButton>
-      </div>
-    </Modal>
   );
 }

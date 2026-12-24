@@ -1,5 +1,13 @@
 import { useEffect, useState } from "react";
-import { api, dateFmt, money, plateFmt, type Locale, type Order } from "./api";
+import {
+  api,
+  dateFmt,
+  errorText,
+  money,
+  plateFmt,
+  type Locale,
+  type Order,
+} from "./api";
 import { t } from "./i18n";
 import { Modal, Thumb } from "./components";
 
@@ -49,11 +57,16 @@ export function ReceiptModal({
       `/api/orders/${order.id}/receipt/${chargeId}`,
     )
       .then((d) => setReceipt(d.receipt))
-      .catch((e: Error) => setError(e.message));
+      .catch((e: unknown) => setError(errorText(e)));
   }, [order.id, chargeId]);
   return (
     <Modal title={t(locale, "receiptOf")} onClose={onClose} wide>
-      {error && <div className="error-box">{error}</div>}
+      {error && (
+        <div className="error-box" role="alert">
+          {error}
+        </div>
+      )}
+      {!receipt && !error && <p className="muted">{t(locale, "loading")}</p>}
       {receipt && (
         <div className="receipt-sheet">
           <div className="with-thumb">
@@ -106,7 +119,10 @@ export function ReceiptModal({
             </div>
             <div className="row grand">
               <span>
-                {t(locale, "paid")} ({receipt.provider}
+                {t(locale, "paid")} (
+                {receipt.provider === "manual"
+                  ? t(locale, "atShop")
+                  : receipt.provider}
                 {receipt.method
                   ? ` · ${t(locale, receipt.method as never)}`
                   : ""}{" "}
@@ -127,7 +143,12 @@ export function ReceiptModal({
         </div>
       )}
       <div className="modal-foot no-print">
-        <button type="button" className="btn" onClick={() => window.print()}>
+        <button
+          type="button"
+          className="btn"
+          disabled={!receipt}
+          onClick={() => window.print()}
+        >
           {t(locale, "printReceipt")}
         </button>
         <button type="button" className="btn primary" onClick={onClose}>

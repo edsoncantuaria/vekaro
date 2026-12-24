@@ -37,6 +37,26 @@
   --font-ui: "IBM Plex Sans Variable", "IBM Plex Sans", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
   --ease-gauge: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-fast: 140ms;
+  --t-enter: 220ms;
+}
+@media (min-width: 821px) {
+  html {
+    scrollbar-gutter: stable;
+  }
+}
+html {
+  scrollbar-color: var(--steel-400) transparent;
+}
+html:has(.modal-back) {
+  overflow: hidden;
+}
+.modal-back,
+.inspector,
+.select-menu,
+.table-wrap {
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
 }
 * {
   box-sizing: border-box;
@@ -141,8 +161,8 @@ a {
   font-weight: 500;
   white-space: nowrap;
   transition:
-    background-color 140ms ease,
-    transform 140ms ease;
+    background-color 140ms var(--ease-gauge),
+    transform 140ms var(--ease-gauge);
 }
 .btn:hover:not(:disabled) {
   background: #fff;
@@ -289,7 +309,7 @@ a {
   color: var(--steel-300);
   font-weight: 500;
   white-space: nowrap;
-  transition: color 140ms ease;
+  transition: color 140ms var(--ease-gauge);
 }
 .topnav-item:hover {
   color: #fff;
@@ -930,21 +950,52 @@ button.item-row {
   margin-top: 16px;
   flex-wrap: wrap;
 }
-.toast {
+/* Aviso único: a região é fixa e não intercepta cliques; só a ação recebe o ponteiro */
+.toast-region {
   position: fixed;
-  left: 50%;
+  left: 0;
+  right: 0;
   bottom: 84px;
-  transform: translateX(-50%);
+  z-index: 80;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.toast {
   background: var(--steel-800);
   color: var(--steel-100);
   border-left: 4px solid var(--signal);
   border-radius: var(--radius);
   padding: 10px 16px;
-  z-index: 80;
   max-width: min(92vw, 560px);
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
+  animation: rise-in var(--t-enter) var(--ease-gauge) backwards;
+}
+.toast > svg {
+  flex: none;
+}
+.toast.success {
+  border-left-color: #4fb477;
+}
+.toast.success > svg {
+  color: #4fb477;
+}
+.toast.warn {
+  border-left-color: #e0a43a;
+}
+.toast.warn > svg {
+  color: #e0a43a;
+}
+.toast.error {
+  border-left-color: var(--signal-lit);
+}
+.toast.error > svg {
+  color: var(--signal-lit);
+}
+.toast .toast-action {
+  pointer-events: auto;
 }
 .toast-action {
   background: none;
@@ -1183,7 +1234,7 @@ button.item-row {
   border: 1px solid var(--steel-600);
   border-radius: var(--radius);
   font-weight: 500;
-  transition: border-color 140ms ease;
+  transition: border-color 140ms var(--ease-gauge);
 }
 .yard-enter:hover {
   border-color: var(--signal-lit);
@@ -1271,7 +1322,7 @@ button.item-row {
   font-size: 18px;
   font-weight: 600;
   border-radius: var(--radius);
-  transition: background-color 140ms ease;
+  transition: background-color 140ms var(--ease-gauge);
 }
 .yard-cta:hover {
   background: var(--signal-hover);
@@ -1354,8 +1405,8 @@ button.item-row {
   font-family: var(--font-mono);
   font-size: 12px;
   transition:
-    background-color 140ms ease,
-    color 140ms ease;
+    background-color 140ms var(--ease-gauge),
+    color 140ms var(--ease-gauge);
 }
 .yard-plate-pill:hover,
 .yard-step-btn:hover {
@@ -1474,8 +1525,8 @@ button.item-row {
   gap: 8px;
   color: var(--text);
   transition:
-    background-color 200ms ease,
-    border-color 200ms ease;
+    background-color 200ms var(--ease-gauge),
+    border-color 200ms var(--ease-gauge);
 }
 .yard-bay:last-child {
   border-right: 0;
@@ -1703,7 +1754,7 @@ button.item-row {
   border-radius: var(--radius);
   background: transparent;
   font-weight: 600;
-  transition: background-color 140ms ease;
+  transition: background-color 140ms var(--ease-gauge);
 }
 .yard-plan-btn:hover {
   background: var(--signal);
@@ -1780,7 +1831,7 @@ button.item-row {
   background: var(--signal);
   transform-origin: left center;
   transform: scaleX(var(--p));
-  transition: transform 160ms linear;
+  transition: transform 160ms var(--ease-gauge);
 }
 .yard-ticket-mover {
   position: absolute;
@@ -1788,7 +1839,7 @@ button.item-row {
   left: 0;
   width: 75%;
   transform: translateX(calc(var(--p) * 100%));
-  transition: transform 160ms linear;
+  transition: transform 160ms var(--ease-gauge);
   will-change: transform;
   z-index: 2;
 }
@@ -1842,7 +1893,7 @@ button.item-row {
 .yard-station {
   padding: 28px 20px 0 0;
   opacity: 0.45;
-  transition: opacity 240ms ease;
+  transition: opacity 240ms var(--ease-gauge);
 }
 .yard-station.done,
 .yard-station.current {
@@ -1885,7 +1936,7 @@ button.item-row {
     rgba(198, 47, 47, 0.14),
     transparent 70%
   );
-  transition: opacity 200ms ease;
+  transition: opacity 200ms var(--ease-gauge);
 }
 .yard-bay.active::before {
   background: radial-gradient(
@@ -1902,7 +1953,7 @@ button.item-row {
 /* CTA magnético: o deslocamento vem do JS, a suavização daqui */
 .yard-cta {
   transition:
-    background-color 140ms ease,
+    background-color 140ms var(--ease-gauge),
     transform 180ms var(--ease-gauge);
 }
 
@@ -2283,12 +2334,12 @@ textarea:-webkit-autofill {
   border-radius: var(--radius);
   box-shadow: inset 0 1px 2px rgba(18, 23, 28, 0.1);
   transition:
-    background-color 140ms ease,
-    border-color 140ms ease;
+    background-color 140ms var(--ease-gauge),
+    border-color 140ms var(--ease-gauge);
 }
 .check-box svg {
   opacity: 0;
-  transition: opacity 100ms ease;
+  transition: opacity 100ms var(--ease-gauge);
 }
 .check-box svg path {
   stroke-dasharray: 24;
@@ -2348,8 +2399,8 @@ textarea:-webkit-autofill {
   opacity: 0;
   transform: translateY(-3px);
   transition:
-    opacity 120ms ease,
-    transform 120ms ease;
+    opacity 120ms var(--ease-gauge),
+    transform 120ms var(--ease-gauge);
 }
 [data-tip]:hover::after {
   opacity: 1;
@@ -2385,10 +2436,247 @@ textarea:-webkit-autofill {
   }
 }
 .chip.stamped {
-  animation: status-stamp 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: status-stamp 240ms var(--ease-gauge) backwards;
 }
 @media (prefers-reduced-motion: reduce) {
   .chip.stamped {
     animation: none;
+  }
+}
+
+/* Entradas curtas: só transform e opacity */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+.modal-back {
+  animation: fade-in var(--t-fast) var(--ease-gauge) backwards;
+}
+.modal {
+  animation: rise-in var(--t-enter) var(--ease-gauge) backwards;
+}
+.menu-pop,
+.select-menu,
+.calendar,
+.lang-menu,
+.yard-tip-popover {
+  animation: drop-in var(--t-fast) var(--ease-gauge) backwards;
+}
+.inspector {
+  animation: slide-in var(--t-enter) var(--ease-gauge) backwards;
+}
+
+/* Seção recolhível: a linha do grid abre sem animar altura */
+.more-toggle {
+  justify-self: start;
+  padding-left: 0;
+}
+.more-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--t-enter) var(--ease-gauge),
+    visibility var(--t-enter);
+}
+.more-body.open {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+.more-clip {
+  overflow: hidden;
+  min-height: 0;
+}
+.more-clip > .form-grid {
+  padding: 8px 3px 3px;
+}
+
+.confirm-text {
+  margin: 0;
+}
+.foot-start {
+  margin-right: auto;
+}
+.field-hint {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.field-hint.warn {
+  color: var(--warn);
+}
+.load-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.phone-link {
+  white-space: nowrap;
+}
+.select-filter {
+  margin-bottom: 4px;
+}
+.select-none {
+  margin: 6px 9px;
+}
+.charge-row {
+  flex-wrap: wrap;
+}
+.pix-code {
+  word-break: break-all;
+}
+.range-label {
+  align-self: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+.agenda-toolbar {
+  align-items: flex-end;
+}
+.agenda-toolbar > .range-label {
+  align-self: center;
+}
+.toolbar-date {
+  min-width: 160px;
+}
+.sheet-title {
+  margin: 16px 0 4px;
+}
+.sheet-sign {
+  margin-top: 28px;
+}
+tbody tr.clickable:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: -2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+@media print {
+  body:has(.modal-back) #root,
+  .toast-region,
+  .modal-head {
+    display: none !important;
+  }
+  .modal-back {
+    position: static;
+    padding: 0;
+    background: none;
+    animation: none;
+  }
+  .modal,
+  .modal.wide {
+    max-width: none;
+    border: 0;
+    padding: 0;
+    animation: none;
+  }
+  .receipt-sheet {
+    border: 0;
+    background: #fff;
+  }
+}
+
+/* Seleção sem cadastro: o aviso já traz a saída */
+.select-hint {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.select-action {
+  border-top: 1px solid var(--line);
+  margin-top: 4px;
+  padding: 0 4px 4px;
+}
+.select-action .select-none {
+  margin: 6px 5px;
+  font-size: 12px;
+}
+.select-action .btn {
+  width: 100%;
+  justify-content: center;
+}
+
+/* Abas: régua de aço, marca em vermelho sinal */
+.tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 14px;
+  overflow-x: auto;
+}
+.tab {
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  padding: 9px 14px 7px;
+  color: var(--muted);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.tab:hover {
+  color: var(--text);
+  background: var(--line);
+}
+.tab.active {
+  color: var(--text);
+  border-bottom-color: var(--signal);
+}
+
+/* Filtros extras: em linha no balcão, recolhidos no celular */
+.filters-toggle {
+  display: none;
+}
+.toolbar-extra {
+  display: contents;
+}
+@media (max-width: 820px) {
+  .filters-toggle {
+    display: inline-flex;
+  }
+  .toolbar-extra {
+    display: none;
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .toolbar-extra.open {
+    display: flex;
+    animation: drop-in var(--t-fast) var(--ease-gauge) backwards;
+  }
+  .toolbar .select {
+    flex: 1 1 150px;
+    min-width: 0;
   }
 }

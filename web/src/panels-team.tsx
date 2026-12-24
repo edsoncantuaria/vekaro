@@ -1,44 +1,57 @@
 import { useState } from "react";
-import { del, post, put, type Locale } from "./api";
+import type { Locale } from "./api";
 import { t } from "./i18n";
-import {
-  Checkbox,
-  Field,
-  Modal,
-  PhotoField,
-  Thumb,
-  SubmitButton,
-} from "./components";
+import { Thumb } from "./components";
 import { useList, type Bay, type Mechanic } from "./shop-shared";
+import { maskPhone } from "./masks";
+import { LoadError, PhoneLink } from "./parts-ui";
+import { Tabs } from "./tabs";
+import { BayModal, MechanicModal } from "./team-modals";
 
 export function TeamPanel({ locale }: { locale: Locale }) {
   const mechanics = useList<Mechanic>("/api/mechanics", "mechanics");
   const bays = useList<Bay>("/api/bays", "bays");
   const [editing, setEditing] = useState<Mechanic | "new" | null>(null);
   const [editingBay, setEditingBay] = useState<Bay | "new" | null>(null);
+  const [tab, setTab] = useState<"mechanics" | "bays">("mechanics");
   return (
     <>
       <div className="main-head">
         <h1>{t(locale, "team")}</h1>
+        <span className="spacer" />
+        <button
+          type="button"
+          className="btn primary"
+          onClick={() =>
+            tab === "mechanics" ? setEditing("new") : setEditingBay("new")
+          }
+        >
+          {t(locale, tab === "mechanics" ? "newMechanic" : "newBay")}
+        </button>
       </div>
       {(mechanics.error || bays.error) && (
-        <div className="error-box">{mechanics.error || bays.error}</div>
+        <LoadError
+          message={mechanics.error || bays.error}
+          onRetry={() => {
+            void mechanics.load();
+            void bays.load();
+          }}
+        />
       )}
-      <div className="two-col">
-        <div>
-          <div className="main-head">
-            <h2>{t(locale, "mechanicsWord")}</h2>
-            <span className="spacer" />
-            <button
-              type="button"
-              className="btn primary"
-              onClick={() => setEditing("new")}
-            >
-              {t(locale, "newMechanic")}
-            </button>
-          </div>
+      <Tabs
+        label={t(locale, "team")}
+        active={tab}
+        onChange={setTab}
+        tabs={[
+          { key: "mechanics", label: t(locale, "tabMechanics") },
+          { key: "bays", label: t(locale, "tabBays") },
+        ]}
+      >
+        {tab === "mechanics" ? (
           <div className="panel">
-            {mechanics.rows.length === 0 ? (
+            {mechanics.loading ? (
+              <div className="empty-state">{t(locale, "loading")}</div>
+            ) : mechanics.rows.length === 0 ? (
               <div className="empty-state">
                 <p>{t(locale, "empty")}</p>
                 <button
@@ -62,7 +75,13 @@ export function TeamPanel({ locale }: { locale: Locale }) {
                             <br />
                             <span className="cell-sub">
                               {m.specialty || "—"}
-                              {m.active ? "" : ` · ${t(locale, "cancelled")}`}
+                              {m.active ? "" : ` · ${t(locale, "inactive")}`}
+                              {m.phone && (
+                                <>
+                                  {" · "}
+                                  <PhoneLink phone={maskPhone(m.phone)} />
+                                </>
+                              )}
                             </span>
                           </span>
                         </span>
@@ -82,21 +101,11 @@ export function TeamPanel({ locale }: { locale: Locale }) {
               </table>
             )}
           </div>
-        </div>
-        <div>
-          <div className="main-head">
-            <h2>{t(locale, "baysWord")}</h2>
-            <span className="spacer" />
-            <button
-              type="button"
-              className="btn primary"
-              onClick={() => setEditingBay("new")}
-            >
-              {t(locale, "newBay")}
-            </button>
-          </div>
+        ) : (
           <div className="panel">
-            {bays.rows.length === 0 ? (
+            {bays.loading ? (
+              <div className="empty-state">{t(locale, "loading")}</div>
+            ) : bays.rows.length === 0 ? (
               <div className="empty-state">
                 <p>{t(locale, "empty")}</p>
                 <button
@@ -133,8 +142,8 @@ export function TeamPanel({ locale }: { locale: Locale }) {
               </table>
             )}
           </div>
-        </div>
-      </div>
+        )}
+      </Tabs>
       {editing && (
         <MechanicModal
           locale={locale}
@@ -158,145 +167,5 @@ export function TeamPanel({ locale }: { locale: Locale }) {
         />
       )}
     </>
-  );
-}
-
-function MechanicModal({
-  locale,
-  mechanic,
-  onClose,
-  onDone,
-}: {
-  locale: Locale;
-  mechanic: Mechanic | null;
-  onClose: () => void;
-  onDone: () => void;
-}) {
-  const [form, setForm] = useState({
-    name: mechanic?.name ?? "",
-    specialty: mechanic?.specialty ?? "",
-    phone: mechanic?.phone ?? "",
-    photo: mechanic?.photo ?? "",
-    active: mechanic ? mechanic.active === 1 : true,
-  });
-  const [error, setError] = useState("");
-  async function submit() {
-    try {
-      if (mechanic) await put(`/api/mechanics/${mechanic.id}`, form);
-      else await post("/api/mechanics", form);
-      onDone();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
-    }
-  }
-  return (
-    <Modal
-      title={mechanic ? t(locale, "edit") : t(locale, "newMechanic")}
-      onClose={onClose}
-    >
-      {error && <div className="error-box">{error}</div>}
-      <div className="form-grid">
-        <div className="full">
-          <Field label={t(locale, "name")}>
-            <input
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-            />
-          </Field>
-        </div>
-        <Field label={t(locale, "specialty")}>
-          <input
-            value={form.specialty}
-            onChange={(e) => setForm({ ...form, specialty: e.target.value })}
-          />
-        </Field>
-        <Field label={t(locale, "phone")}>
-          <input
-            value={form.phone}
-            onChange={(e) => setForm({ ...form, phone: e.target.value })}
-          />
-        </Field>
-        <div className="full">
-          <PhotoField
-            label={t(locale, "photo")}
-            value={form.photo}
-            onChange={(v) => setForm({ ...form, photo: v })}
-            locale={locale}
-          />
-        </div>
-        <Checkbox
-          checked={form.active}
-          onChange={(active) => setForm({ ...form, active })}
-        >
-          {t(locale, "active")}
-        </Checkbox>
-      </div>
-      <div className="modal-foot">
-        <button type="button" className="btn" onClick={onClose}>
-          {t(locale, "cancel")}
-        </button>
-        <SubmitButton onSubmit={submit}>{t(locale, "save")}</SubmitButton>
-      </div>
-    </Modal>
-  );
-}
-
-function BayModal({
-  locale,
-  bay,
-  onClose,
-  onDone,
-}: {
-  locale: Locale;
-  bay: Bay | null;
-  onClose: () => void;
-  onDone: () => void;
-}) {
-  const [name, setName] = useState(bay?.name ?? "");
-  const [kind, setKind] = useState(bay?.kind ?? "");
-  const [error, setError] = useState("");
-  async function submit() {
-    try {
-      if (bay) await put(`/api/bays/${bay.id}`, { name, kind });
-      else await post("/api/bays", { name, kind });
-      onDone();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
-    }
-  }
-  return (
-    <Modal
-      title={bay ? t(locale, "edit") : t(locale, "newBay")}
-      onClose={onClose}
-    >
-      {error && <div className="error-box">{error}</div>}
-      <div className="form-grid">
-        <Field label={t(locale, "name")}>
-          <input value={name} onChange={(e) => setName(e.target.value)} />
-        </Field>
-        <Field label={t(locale, "kind")}>
-          <input value={kind} onChange={(e) => setKind(e.target.value)} />
-        </Field>
-      </div>
-      <div className="modal-foot">
-        {bay && (
-          <button
-            type="button"
-            className="btn ghost danger"
-            onClick={() =>
-              void del(`/api/bays/${bay.id}`)
-                .then(onDone)
-                .catch((e: Error) => setError(e.message))
-            }
-          >
-            {t(locale, "deleteWord")}
-          </button>
-        )}
-        <button type="button" className="btn" onClick={onClose}>
-          {t(locale, "cancel")}
-        </button>
-        <SubmitButton onSubmit={submit}>{t(locale, "save")}</SubmitButton>
-      </div>
-    </Modal>
   );
 }

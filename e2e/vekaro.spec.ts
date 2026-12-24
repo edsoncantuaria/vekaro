@@ -33,6 +33,34 @@ test("fluxo completo da oficina: cadastro, ordem, aprovação por link, estoque,
     page.locator(".empty-state").getByRole("button", { name: "Nova ordem" }),
   ).toBeVisible();
 
+  // Sem nenhum cadastro: a nova ordem leva ao veículo, e o veículo ao cliente
+  await page
+    .locator(".empty-state")
+    .getByRole("button", { name: "Nova ordem" })
+    .click();
+  const orderDialog = page.getByRole("dialog", { name: "Nova ordem" });
+  await orderDialog.getByRole("button", { name: "Novo veículo" }).click();
+  const vehicleDialog = page.getByRole("dialog", { name: "Novo veículo" });
+  await vehicleDialog.getByRole("button", { name: "Novo cliente" }).click();
+  const ownerDialog = page.getByRole("dialog", { name: "Novo cliente" });
+  await expect(ownerDialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(ownerDialog).toBeHidden();
+  await expect(vehicleDialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(vehicleDialog).toBeHidden();
+  await orderDialog.getByRole("button", { name: "Novo mecânico" }).click();
+  const mechanicDialog = page.getByRole("dialog", { name: "Novo mecânico" });
+  await mechanicDialog.getByLabel("Nome", { exact: true }).fill("Ana Mecânica");
+  await mechanicDialog
+    .getByRole("button", { name: "Salvar", exact: true })
+    .click();
+  await expect(
+    orderDialog.getByRole("button", { name: "Mecânico", exact: true }),
+  ).toHaveText("Ana Mecânica");
+  await page.keyboard.press("Escape");
+  await expect(orderDialog).toBeHidden();
+
   // Cliente
   await page.getByRole("button", { name: "Clientes" }).click();
   await page
@@ -85,6 +113,7 @@ test("fluxo completo da oficina: cadastro, ordem, aprovação por link, estoque,
   await page.getByLabel("Especialidade").fill("Freios");
   await page.getByRole("button", { name: "Salvar", exact: true }).click();
   await expect(page.getByText("Carlos Mecânico")).toBeVisible();
+  await page.getByRole("tab", { name: "Boxes" }).click();
   await page
     .locator(".main-head")
     .getByRole("button", { name: "Novo box" })
@@ -153,6 +182,20 @@ test("fluxo completo da oficina: cadastro, ordem, aprovação por link, estoque,
     .getByRole("button", { name: "Mais ações" })
     .click();
   await page.getByRole("menuitem", { name: "Remover item" }).click();
+  const confirmRemove = page.getByRole("alertdialog", {
+    name: "Remover item",
+  });
+  await expect(confirmRemove).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(confirmRemove).toBeHidden();
+  await expect(page.getByText("Lavagem técnica")).toBeVisible();
+  await page
+    .locator(".item-row", { hasText: "Lavagem técnica" })
+    .getByRole("button", { name: "Mais ações" })
+    .click();
+  await page.getByRole("menuitem", { name: "Remover item" }).click();
+  await confirmRemove.getByRole("button", { name: "Remover item" }).click();
+  await expect(confirmRemove).toBeHidden();
   await expect(page.getByText("Lavagem técnica")).toBeHidden();
 
   // Orçamento por link público
@@ -257,7 +300,7 @@ test("fluxo completo da oficina: cadastro, ordem, aprovação por link, estoque,
   await page.getByRole("button", { name: "Mais ações" }).last().click();
   await page.getByRole("menuitem", { name: "Cancelar ordem" }).click();
   await page
-    .getByRole("dialog")
+    .getByRole("alertdialog")
     .getByRole("button", { name: "Cancelar ordem" })
     .click();
   await expect(page.getByText("Cancelada").first()).toBeVisible();

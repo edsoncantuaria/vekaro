@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
-import { api, money, type Locale } from "./api";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { api, errorText, money, type Locale } from "./api";
 import { t } from "./i18n";
 import { Select, StatusChip, Thumb } from "./components";
+import { LoadError } from "./parts-ui";
+import { csvMoney, downloadCsv } from "./csv";
 
 interface Report {
   month: string;
@@ -27,10 +29,12 @@ interface Report {
 export function ReportPanel({
   locale,
   onOpenOrders,
+  onOpenReceivable,
   onOpenParts,
 }: {
   locale: Locale;
   onOpenOrders: (status: string) => void;
+  onOpenReceivable: () => void;
   onOpenParts: () => void;
 }) {
   const now = new Date();
@@ -50,16 +54,56 @@ export function ReportPanel({
       }),
     });
   }
-  useEffect(() => {
+  const latest = useRef(0);
+  const load = useCallback(() => {
+    const request = ++latest.current;
+    setError("");
+    setReport(null);
     void api<Report>(`/api/report?month=${month}`)
-      .then(setReport)
-      .catch((e: Error) => setError(e.message));
+      .then((data) => {
+        if (request === latest.current) setReport(data);
+      })
+      .catch((e: unknown) => {
+        if (request === latest.current) setError(errorText(e));
+      });
   }, [month]);
+  useEffect(load, [load]);
+
+  function exportCsv(data: Report) {
+    downloadCsv(`${t(locale, "report")} ${data.month}`, [
+      [t(locale, "month"), data.month],
+      [t(locale, "received"), csvMoney(data.receivedCents)],
+      [t(locale, "deliveredWord"), data.delivered],
+      [t(locale, "total"), csvMoney(data.deliveredCents)],
+      [t(locale, "ticket"), csvMoney(data.ticketCents)],
+      [t(locale, "opened"), data.opened],
+      [t(locale, "receivable"), csvMoney(data.receivableCents)],
+      [],
+      [t(locale, "topParts"), t(locale, "qty"), t(locale, "total")],
+      ...data.topParts.map((r) => [
+        r.description,
+        r.qty,
+        csvMoney(r.totalCents),
+      ]),
+      [],
+      [t(locale, "byMechanic"), t(locale, "orders")],
+      ...data.byMechanic.map((r) => [r.name, r.orders]),
+    ]);
+  }
   return (
     <>
       <div className="main-head">
         <h1>{t(locale, "report")}</h1>
         <span className="spacer" />
+        {report && (
+          <button
+            type="button"
+            className="btn"
+            onClick={() => exportCsv(report)}
+          >
+            {t(locale, "exportCsv")}
+          </button>
+        )}
         <div style={{ minWidth: 200 }}>
           <Select
             ariaLabel={t(locale, "month")}
@@ -69,13 +113,16 @@ export function ReportPanel({
           />
         </div>
       </div>
-      {error && <div className="error-box">{error}</div>}
+      {error && <LoadError message={error} onRetry={load} />}
+      {!report && !error && (
+        <div className="panel empty-state">{t(locale, "loading")}</div>
+      )}
       {report && (
         <>
           <button
             type="button"
             className="report-exception"
-            onClick={() => onOpenOrders("")}
+            onClick={onOpenReceivable}
           >
             <span className="label">{t(locale, "receivable")}</span>
             <span className="value">

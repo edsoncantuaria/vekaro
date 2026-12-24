@@ -3,6 +3,7 @@ import {
   api,
   centsFromInput,
   dateFmt,
+  errorText,
   inputFromCents,
   money,
   post,
@@ -12,14 +13,13 @@ import {
   type Locale,
 } from "./api";
 import { t } from "./i18n";
-import {
-  Field,
-  Modal,
-  PhotoField,
-  Select,
-  type ToastFn,
-  SubmitButton,
-} from "./components";
+import { Field, Modal, PhotoField, Select, SubmitButton } from "./components";
+import { MaskedInput } from "./masked-input";
+import { maskDocument, maskMoney, maskPhone } from "./masks";
+import { useToast } from "./feedback";
+import { CopyPix } from "./order-charges";
+import { Tabs } from "./tabs";
+import { isAcceptableDocument } from "../../src/br";
 
 export interface PlanInfo {
   name: string;
@@ -104,11 +104,12 @@ export function PlanPanel({
 }) {
   const [charges, setCharges] = useState<Charge[]>([]);
   const [pick, setPick] = useState<string>("");
+  const [tab, setTab] = useState<"plans" | "charges">("plans");
   const [error, setError] = useState("");
   useEffect(() => {
     void api<{ charges: Charge[] }>("/api/billing")
       .then((d) => setCharges(d.charges))
-      .catch((e: Error) => setError(e.message));
+      .catch((e: unknown) => setError(errorText(e)));
   }, []);
   const current = plans[company.plan];
   return (
@@ -116,7 +117,11 @@ export function PlanPanel({
       <div className="main-head">
         <h1>{t(locale, "plan")}</h1>
       </div>
-      {error && <div className="error-box">{error}</div>}
+      {error && (
+        <div className="error-box" role="alert">
+          {error}
+        </div>
+      )}
       <div className="notice-box">
         {t(locale, "currentPlan")}:{" "}
         <strong>{current?.name ?? company.plan}</strong> · {t(locale, "usage")}:{" "}
@@ -125,57 +130,83 @@ export function PlanPanel({
         {t(locale, "baysWord")} · {usage.mechanics}/{current?.mechanics}{" "}
         {t(locale, "mechanicsWord")}
       </div>
-      <PlansGrid
-        locale={locale}
-        plans={plans}
-        current={company.plan}
-        onPick={setPick}
-      />
-      {charges.length > 0 && (
-        <div className="panel" style={{ marginTop: 16, padding: 16 }}>
-          <h3>{t(locale, "billingHistory")}</h3>
-          {charges.map((charge) => (
-            <div className="item-row" key={charge.id}>
-              <span style={{ flex: 1 }}>
-                {plans[charge.refId]?.name ?? charge.refId} · {charge.provider}{" "}
-                · {charge.installments}x
-              </span>
-              <span className="muted">{dateFmt(charge.createdAt, locale)}</span>
-              <strong>{money(charge.amountCents, locale)}</strong>
-              <span className="chip">
-                <span
-                  className="dot"
-                  style={{
-                    background:
-                      charge.status === "paid" ? "var(--ok)" : "var(--warn)",
-                  }}
-                />
-                {charge.status === "paid"
-                  ? t(locale, "paidStatus")
-                  : t(locale, "pending")}
-              </span>
-              {charge.checkoutUrl && charge.status !== "paid" && (
-                <a
-                  className="btn small"
-                  href={charge.checkoutUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {t(locale, "openCheckout")}
-                </a>
-              )}
-              {charge.pixCode && charge.status !== "paid" && (
-                <span
-                  className="cell-sub"
-                  style={{ wordBreak: "break-all", maxWidth: 320 }}
-                >
-                  {charge.pixCode}
+      <Tabs
+        label={t(locale, "plan")}
+        active={tab}
+        onChange={setTab}
+        tabs={[
+          { key: "plans", label: t(locale, "tabPlans") },
+          { key: "charges", label: t(locale, "billingHistory") },
+        ]}
+      >
+        {tab === "plans" ? (
+          <PlansGrid
+            locale={locale}
+            plans={plans}
+            current={company.plan}
+            onPick={setPick}
+          />
+        ) : charges.length === 0 ? (
+          <div className="panel empty-state">
+            <p>{t(locale, "noCharges")}</p>
+            <button
+              type="button"
+              className="btn primary"
+              onClick={() => setTab("plans")}
+            >
+              {t(locale, "seePlans")}
+            </button>
+          </div>
+        ) : (
+          <div className="panel" style={{ padding: 16 }}>
+            {charges.map((charge) => (
+              <div className="item-row" key={charge.id}>
+                <span style={{ flex: 1 }}>
+                  {plans[charge.refId]?.name ?? charge.refId} ·{" "}
+                  {charge.provider} · {charge.installments}x
                 </span>
-              )}
-            </div>
-          ))}
-        </div>
-      )}
+                <span className="muted">
+                  {dateFmt(charge.createdAt, locale)}
+                </span>
+                <strong>{money(charge.amountCents, locale)}</strong>
+                <span className="chip">
+                  <span
+                    className="dot"
+                    style={{
+                      background:
+                        charge.status === "paid" ? "var(--ok)" : "var(--warn)",
+                    }}
+                  />
+                  {charge.status === "paid"
+                    ? t(locale, "paidStatus")
+                    : t(locale, "pending")}
+                </span>
+                {charge.checkoutUrl && charge.status !== "paid" && (
+                  <a
+                    className="btn small"
+                    href={charge.checkoutUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {t(locale, "openCheckout")}
+                  </a>
+                )}
+                {charge.pixCode && charge.status !== "paid" && (
+                  <CopyPix code={charge.pixCode} locale={locale} />
+                )}
+                {charge.pixCode && charge.status !== "paid" && (
+                  <span
+                    className="cell-sub"
+                    style={{ wordBreak: "break-all", maxWidth: 320 }}
+                  >
+                    {charge.pixCode}
+                  </span>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </Tabs>
       {pick && (
         <SubscribeModal
           locale={locale}
@@ -184,10 +215,12 @@ export function PlanPanel({
           onClose={() => setPick("")}
           onDone={() => {
             setPick("");
+            // A cobrança nova (Pix ou checkout) fica à vista.
+            setTab("charges");
             onChanged();
-            void api<{ charges: Charge[] }>("/api/billing").then((d) =>
-              setCharges(d.charges),
-            );
+            void api<{ charges: Charge[] }>("/api/billing")
+              .then((d) => setCharges(d.charges))
+              .catch((e: unknown) => setError(errorText(e)));
           }}
         />
       )}
@@ -222,18 +255,23 @@ function SubscribeModal({
       });
       onDone();
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(errorText(e));
     }
   }
   return (
     <Modal title={`${t(locale, "subscribe")} — ${plan.name}`} onClose={onClose}>
-      {error && <div className="error-box">{error}</div>}
+      {error && (
+        <div className="error-box" role="alert">
+          {error}
+        </div>
+      )}
       <div className="form-grid">
         <Field label={t(locale, "payPart")}>
-          <input
-            inputMode="decimal"
+          <MaskedInput
+            inputMode="numeric"
             value={amount}
-            onChange={(e) => setAmount(e.target.value)}
+            mask={maskMoney}
+            onChange={setAmount}
           />
         </Field>
         <Field label={t(locale, "installments")}>
@@ -276,32 +314,35 @@ function SubscribeModal({
 
 export function ShopPanel({
   locale,
-  toast,
   company,
   onChanged,
 }: {
   locale: Locale;
-  toast: ToastFn;
   company: Company;
   onChanged: () => void;
 }) {
+  const toast = useToast();
   const [form, setForm] = useState({
     name: company.name,
-    document: company.document,
-    phone: company.phone,
+    document: maskDocument(company.document),
+    phone: maskPhone(company.phone),
     address: company.address,
     logo: company.logo,
     photo: company.photo,
   });
   const [error, setError] = useState("");
-  const set = (k: string, v: string) => setForm({ ...form, [k]: v });
+  const set = (k: string, v: string) =>
+    setForm((current) => ({ ...current, [k]: v }));
+  const badDocument = !isAcceptableDocument(form.document, company.document);
   async function submit() {
+    if (badDocument) return;
     try {
       await put("/api/company", form);
-      toast(t(locale, "shopSaved"));
+      setError("");
+      toast.success(t(locale, "shopSaved"));
       onChanged();
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(errorText(e));
     }
   }
   return (
@@ -309,7 +350,11 @@ export function ShopPanel({
       <div className="main-head">
         <h1>{t(locale, "shop")}</h1>
       </div>
-      {error && <div className="error-box">{error}</div>}
+      {error && (
+        <div className="error-box" role="alert">
+          {error}
+        </div>
+      )}
       <div className="panel" style={{ padding: 18, maxWidth: 720 }}>
         {form.photo && (
           <img
@@ -334,16 +379,25 @@ export function ShopPanel({
               />
             </Field>
           </div>
-          <Field label={t(locale, "document")}>
-            <input
+          <Field
+            label={t(locale, "document")}
+            error={badDocument ? t(locale, "badDocument") : ""}
+          >
+            <MaskedInput
               value={form.document}
-              onChange={(e) => set("document", e.target.value)}
+              mask={maskDocument}
+              aria-invalid={badDocument || undefined}
+              onChange={(value) => set("document", value)}
             />
           </Field>
           <Field label={t(locale, "phone")}>
-            <input
+            <MaskedInput
+              type="tel"
+              inputMode="tel"
               value={form.phone}
-              onChange={(e) => set("phone", e.target.value)}
+              mask={maskPhone}
+              placeholder="(11) 98765-4321"
+              onChange={(value) => set("phone", value)}
             />
           </Field>
           <div className="full">

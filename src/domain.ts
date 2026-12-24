@@ -46,6 +46,13 @@ const TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
   delivered: [],
   cancelled: [],
 };
+/** Fases em que o saldo da ordem já é cobrável. */
+export const RECEIVABLE_STATUSES: string[] = [
+  "approved",
+  "in_progress",
+  "ready",
+  "delivered",
+];
 export const canTransition = (from: string, to: string): boolean =>
   (TRANSITIONS[from as OrderStatus] ?? []).includes(to as OrderStatus);
 

@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { StateChevron } from "./components";
+import { useDismiss } from "./layers";
 import flagBr from "./assets/flags/br.svg";
 import flagUs from "./assets/flags/us.svg";
 import flagEs from "./assets/flags/es.svg";
@@ -27,22 +28,7 @@ export function LanguagePicker({
   ariaLabel: string;
 }) {
   const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const close = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node))
-        setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("mousedown", close);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", close);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, []);
+  const ref = useDismiss<HTMLDivElement>(open, () => setOpen(false));
   const current =
     LANGUAGE_OPTIONS.find((o) => o.value === value) ?? LANGUAGE_OPTIONS[0];
   return (

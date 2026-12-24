@@ -1,7 +1,12 @@
 import type { Hono } from "hono";
 import { z } from "zod";
 import { body, requireSession, type AppDeps } from "./context.js";
-import { CHARGE_COLS, createCharge, type ChargeRow } from "./payments.js";
+import {
+  CHARGE_COLS,
+  createCharge,
+  markChargePaid,
+  type ChargeRow,
+} from "./payments.js";
 import { orderHelpers } from "./orders-shared.js";
 import { HttpError, id, nowIso } from "./util.js";
 
@@ -75,6 +80,34 @@ export function registerOrderPaymentRoutes(app: Hono, deps: AppDeps) {
       deps.fetchFn,
     );
     return c.json({ charge }, 201);
+  });
+
+  /** Pix não tem webhook: a oficina confirma depois de ver o valor na conta. */
+  app.post("/api/orders/:id/charges/:chargeId/confirm", (c) => {
+    const s = requireSession(deps, c);
+    const order = decorate(getOrder(s.company.id, c.req.param("id")));
+    const charge = db.get<ChargeRow>(
+      `SELECT ${CHARGE_COLS} FROM charges WHERE id = ? AND company_id = ? AND purpose = 'order'
+       AND ref_id = ? AND provider = 'pix' AND status = 'pending'`,
+      c.req.param("chargeId"),
+      s.company.id,
+      order.id,
+    );
+    if (!charge)
+      throw new HttpError(
+        404,
+        "Cobrança Pix pendente não encontrada.",
+        "errPixNotFound",
+      );
+    if (charge.amountCents > order.balanceCents)
+      throw new HttpError(
+        409,
+        "O valor desse Pix passa do saldo atual da ordem; registre o recebimento pelo valor certo.",
+        "errPixOverBalance",
+      );
+    markChargePaid(db, charge.id);
+    db.run("UPDATE charges SET method = 'pix' WHERE id = ?", charge.id);
+    return c.json({ order: decorate(getOrder(s.company.id, order.id)) });
   });
 
   app.get("/api/orders/:id/receipt/:chargeId", (c) => {

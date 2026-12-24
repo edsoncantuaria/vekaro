@@ -32,7 +32,7 @@ export interface OrderRow {
   bayName?: string | null;
 }
 export const ORDER_COLS = `o.id, o.company_id AS companyId, o.number, o.vehicle_id AS vehicleId,
-  o.mechanic_id AS mechanicId, o.bay_id AS bayId, o.status, o.complaint, o.diagnosis, o.km,
+  m.id AS mechanicId, b.id AS bayId, o.status, o.complaint, o.diagnosis, o.km,
   o.discount_cents AS discountCents, o.scheduled_at AS scheduledAt, o.promised_at AS promisedAt,
   o.decided_by AS decidedBy, o.decided_at AS decidedAt, o.delivered_at AS deliveredAt,
   o.created_at AS createdAt, v.plate, v.brand, v.model, v.photo AS vehiclePhoto,
@@ -43,6 +43,32 @@ export const ORDER_JOIN = `FROM orders o
   JOIN customers cu ON cu.id = v.customer_id
   LEFT JOIN mechanics m ON m.id = o.mechanic_id
   LEFT JOIN bays b ON b.id = o.bay_id`;
+
+/** Mecânico e box informados precisam ser desta oficina. */
+export function assertShopRefs(
+  db: Db,
+  companyId: string,
+  refs: { mechanicId: string | null; bayId: string | null },
+) {
+  if (
+    refs.mechanicId &&
+    !db.get(
+      "SELECT id FROM mechanics WHERE id = ? AND company_id = ?",
+      refs.mechanicId,
+      companyId,
+    )
+  )
+    throw new HttpError(400, "Escolha um mecânico da equipe.", "errMechanic");
+  if (
+    refs.bayId &&
+    !db.get(
+      "SELECT id FROM bays WHERE id = ? AND company_id = ?",
+      refs.bayId,
+      companyId,
+    )
+  )
+    throw new HttpError(400, "Escolha um box da oficina.", "errBay");
+}
 
 export function orderHelpers(db: Db) {
   function itemsOf(orderId: string) {

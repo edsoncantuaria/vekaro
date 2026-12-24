@@ -19,10 +19,11 @@ import {
   markChargePaid,
   recordWebhook,
 } from "./payments.js";
-import { registerShopRoutes } from "./routes-shop.js";
+import { assertDocument, registerShopRoutes } from "./routes-shop.js";
 import { registerAgendaRoutes } from "./routes-agenda.js";
 import { registerOrderRoutes } from "./routes-orders.js";
 import { registerReportRoutes } from "./routes-report.js";
+import { registerTeamRoutes } from "./routes-team.js";
 import { registerOrderPaymentRoutes } from "./routes-order-payments.js";
 import {
   HttpError,
@@ -58,7 +59,7 @@ export function createApp(deps: AppDeps) {
 
   app.onError((err, c) => {
     if (err instanceof HttpError)
-      return c.json({ error: err.message }, err.status as 400);
+      return c.json({ error: err.message, code: err.code }, err.status as 400);
     if (err instanceof z.ZodError)
       return c.json(
         { error: "Confira os campos marcados e tente de novo." },
@@ -319,6 +320,7 @@ export function createApp(deps: AppDeps) {
         photo: z.string().optional(),
       })
       .parse(await body(c));
+    assertDocument(data.document, s.company.document);
     deps.db.run(
       "UPDATE companies SET name = ?, document = ?, phone = ?, address = ?, logo = ?, photo = ? WHERE id = ?",
       data.name.trim(),
@@ -456,6 +458,7 @@ export function createApp(deps: AppDeps) {
   });
 
   registerShopRoutes(app, deps);
+  registerTeamRoutes(app, deps);
   registerAgendaRoutes(app, deps);
   registerOrderRoutes(app, deps);
   registerReportRoutes(app, deps);

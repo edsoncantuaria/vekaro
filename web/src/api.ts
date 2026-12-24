@@ -1,3 +1,4 @@
+import { t, type Key } from "./i18n";
 export type Locale = "pt-BR" | "en" | "es";
 export interface Company {
   id: string;
@@ -76,15 +77,43 @@ export interface Charge {
   paidAt: string;
 }
 
+export class ApiError extends Error {
+  constructor(
+    public status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+export const SESSION_EXPIRED = "vekaro:session-expired";
+
+const currentLocale = () =>
+  (document.documentElement.lang || "pt-BR") as Locale;
+
 export async function api<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(path, {
-    ...init,
-    headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
-  });
-  const data = (await res.json().catch(() => ({}))) as T & { error?: string };
-  if (!res.ok) throw new Error(data.error ?? `Erro ${res.status}`);
+  let res: Response;
+  try {
+    res = await fetch(path, {
+      ...init,
+      headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
+    });
+  } catch {
+    throw new ApiError(0, t(currentLocale(), "networkError"));
+  }
+  const data = (await res.json().catch(() => ({}))) as T & {
+    error?: string;
+    code?: Key;
+  };
+  if (!res.ok) {
+    if (res.status === 401 && !path.startsWith("/api/auth/"))
+      window.dispatchEvent(new Event(SESSION_EXPIRED));
+    const message = data.code ? t(currentLocale(), data.code) : data.error;
+    throw new ApiError(res.status, message ?? `Erro ${res.status}`);
+  }
   return data;
 }
+export const errorText = (e: unknown): string =>
+  e instanceof Error ? e.message : String(e);
 export const post = <T>(path: string, bodyValue: unknown) =>
   api<T>(path, { method: "POST", body: JSON.stringify(bodyValue) });
 export const put = <T>(path: string, bodyValue: unknown) =>
@@ -115,4 +144,4 @@ export function dateFmt(iso: string, locale: Locale): string {
 export const centsFromInput = (v: string) =>
   Math.round(Number(v.replace(/\./g, "").replace(",", ".")) * 100) || 0;
 export const inputFromCents = (c: number) =>
-  (c / 100).toFixed(2).replace(".", ",");
+  (c / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2 });

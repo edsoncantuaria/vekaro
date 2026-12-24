@@ -1,45 +1,26 @@
-import { useCallback, useEffect, useState } from "react";
-import {
-  api,
-  dateFmt,
-  money,
-  plateFmt,
-  post,
-  type Locale,
-  type Order,
-} from "./api";
+import { useEffect, useState } from "react";
+import { Download } from "lucide-react";
+import { dateFmt, money, plateFmt, type Locale, type Order } from "./api";
 import { t } from "./i18n";
 import {
-  DateTimeField,
-  Field,
-  Modal,
+  Checkbox,
   Select,
+  StateChevron,
   StatusChip,
   Thumb,
-  type ToastFn,
-  SubmitButton,
 } from "./components";
 import { Inspector } from "./inspector";
-
-export interface Ref {
-  id: string;
-  name: string;
-}
-export interface PartRef {
-  id: string;
-  name: string;
-  sku: string;
-  stock: number;
-  priceCents: number;
-  photo: string;
-}
-export interface VehicleRef {
-  id: string;
-  plate: string;
-  brand: string;
-  model: string;
-  customerName: string;
-}
+import { NewOrderModal } from "./new-order-modal";
+import { LoadError } from "./parts-ui";
+import {
+  mechanicLabel,
+  useDebounced,
+  useList,
+  type Mechanic,
+} from "./shop-shared";
+import { MechanicModal } from "./team-modals";
+import { csvMoney, downloadCsv } from "./csv";
+import { NO_FILTERS, ordersPath, type OrderFilters } from "./order-filters";
 
 const STATUSES = [
   "quote",
@@ -50,88 +31,185 @@ const STATUSES = [
   "ready",
   "delivered",
   "cancelled",
-];
+] as const;
 
 export function OrdersPanel({
   locale,
-  toast,
   onChanged,
-  initialStatus = "",
-  initialQuery = "",
+  filters,
+  onFilters,
   createRequested = false,
   onCreateHandled,
 }: {
   locale: Locale;
-  toast: ToastFn;
   onChanged: () => void;
-  initialStatus?: string;
-  initialQuery?: string;
+  filters: OrderFilters;
+  onFilters: (next: OrderFilters) => void;
   createRequested?: boolean;
   onCreateHandled?: () => void;
 }) {
-  const [orders, setOrders] = useState<Order[]>([]);
-  const [status, setStatus] = useState(initialStatus);
-  const [q, setQ] = useState(initialQuery);
-  const [selectedId, setSelectedId] = useState<string>("");
+  const q = useDebounced(filters.q);
+  const {
+    rows: orders,
+    error,
+    loading,
+    load,
+  } = useList<Order>(ordersPath({ ...filters, q }), "orders");
+  const mechanics = useList<Mechanic>("/api/mechanics", "mechanics");
+  // A ordem aberta continua no inspetor mesmo quando o filtro deixa de listá-la.
+  const [selected, setSelected] = useState<Order | null>(null);
   const [creating, setCreating] = useState(false);
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [showFilters, setShowFilters] = useState(false);
+  const [addingMechanic, setAddingMechanic] = useState(false);
+  const filtered = Object.entries(filters).some(([, value]) => value);
+  const set = (patch: Partial<OrderFilters>) =>
+    onFilters({ ...filters, ...patch });
 
-  const load = useCallback(async () => {
-    try {
-      const data = await api<{ orders: Order[] }>(
-        `/api/orders?status=${encodeURIComponent(status)}&q=${encodeURIComponent(q)}`,
-      );
-      setOrders(data.orders);
-      setError("");
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
-    } finally {
-      setLoading(false);
-    }
-  }, [status, q]);
-  useEffect(() => {
-    void load();
-  }, [load]);
   useEffect(() => {
     if (!createRequested) return;
     setCreating(true);
     onCreateHandled?.();
   }, [createRequested, onCreateHandled]);
 
-  const selected = orders.find((o) => o.id === selectedId);
+  function exportCsv() {
+    downloadCsv(t(locale, "orders"), [
+      [
+        t(locale, "order"),
+        t(locale, "date"),
+        t(locale, "plate"),
+        t(locale, "vehicle"),
+        t(locale, "customer"),
+        t(locale, "phone"),
+        t(locale, "mechanic"),
+        t(locale, "status"),
+        t(locale, "total"),
+        t(locale, "paid"),
+        t(locale, "balance"),
+      ],
+      ...orders.map((o) => [
+        o.number,
+        dateFmt(o.createdAt, locale),
+        plateFmt(o.plate),
+        `${o.brand} ${o.model}`.trim(),
+        o.customerName,
+        o.customerPhone,
+        o.mechanicName ?? "",
+        t(locale, o.status as (typeof STATUSES)[number]),
+        csvMoney(o.totalCents),
+        csvMoney(o.paidCents),
+        csvMoney(o.balanceCents),
+      ]),
+    ]);
+  }
+
   return (
     <>
       <div className="main-head">
         <h1>{t(locale, "orders")}</h1>
         <span className="spacer" />
+        {orders.length > 0 && (
+          <button type="button" className="btn" onClick={exportCsv}>
+            <Download size={15} aria-hidden="true" />
+            {t(locale, "exportCsv")}
+          </button>
+        )}
       </div>
-      {error && <div className="error-box">{error}</div>}
+      {error && <LoadError message={error} onRetry={() => void load()} />}
       <div className="toolbar">
         <input
           className="search"
-          value={q}
+          value={filters.q}
           placeholder={t(locale, "searchOrders")}
           aria-label={t(locale, "searchOrders")}
-          onChange={(e) => setQ(e.target.value)}
+          onChange={(e) => set({ q: e.target.value })}
         />
-        <Select
-          ariaLabel={t(locale, "status")}
-          value={status}
-          onChange={setStatus}
-          options={[
-            { value: "", label: t(locale, "allStatuses") },
-            ...STATUSES.map((s) => ({
-              value: s,
-              label: t(locale, s as never),
-            })),
-          ]}
-        />
+        <button
+          type="button"
+          className="btn filters-toggle"
+          aria-expanded={showFilters}
+          onClick={() => setShowFilters(!showFilters)}
+        >
+          {t(locale, "filters")}
+          <StateChevron open={showFilters} />
+        </button>
+        <div className={showFilters ? "toolbar-extra open" : "toolbar-extra"}>
+          <Select
+            ariaLabel={t(locale, "status")}
+            value={filters.status}
+            onChange={(status) => set({ status })}
+            options={[
+              { value: "", label: t(locale, "allStatuses") },
+              ...STATUSES.map((s) => ({ value: s, label: t(locale, s) })),
+            ]}
+          />
+          <Select
+            ariaLabel={t(locale, "filterMechanic")}
+            value={filters.mechanicId}
+            onChange={(mechanicId) => set({ mechanicId })}
+            options={[
+              { value: "", label: t(locale, "allMechanics") },
+              ...mechanics.rows.map((m) => ({
+                value: m.id,
+                label: mechanicLabel(m, locale),
+              })),
+            ]}
+            action={
+              mechanics.empty
+                ? {
+                    note: t(locale, "noMechanicYet"),
+                    label: t(locale, "newMechanic"),
+                    onSelect: () => setAddingMechanic(true),
+                  }
+                : undefined
+            }
+          />
+          <Select
+            ariaLabel={t(locale, "period")}
+            value={filters.period}
+            onChange={(period) =>
+              set({ period: period as OrderFilters["period"] })
+            }
+            options={[
+              { value: "", label: t(locale, "anyDate") },
+              { value: "month", label: t(locale, "thisMonth") },
+              { value: "30", label: t(locale, "last30") },
+              { value: "90", label: t(locale, "last90") },
+            ]}
+          />
+          <Checkbox
+            checked={filters.balance}
+            onChange={(balance) => set({ balance })}
+          >
+            {t(locale, "openBalance")}
+          </Checkbox>
+          {filtered && (
+            <button
+              type="button"
+              className="btn ghost"
+              onClick={() => onFilters(NO_FILTERS)}
+            >
+              {t(locale, "clearFilters")}
+            </button>
+          )}
+        </div>
       </div>
       <div className="orders-layout">
         <div className="panel table-wrap">
           {loading ? (
             <div className="empty-state">{t(locale, "loading")}</div>
+          ) : orders.length === 0 && error ? (
+            <div className="empty-state">{t(locale, "loadFailed")}</div>
+          ) : orders.length === 0 && filtered ? (
+            <div className="empty-state">
+              <p>{t(locale, "noResults")}</p>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => onFilters(NO_FILTERS)}
+              >
+                {t(locale, "clearFilters")}
+              </button>
+            </div>
           ) : orders.length === 0 ? (
             <div className="empty-state">
               <p>{t(locale, "noOrders")}</p>
@@ -161,9 +239,13 @@ export function OrdersPanel({
                   <tr
                     key={o.id}
                     className={
-                      o.id === selectedId ? "clickable selected" : "clickable"
+                      o.id === selected?.id ? "clickable selected" : "clickable"
                     }
-                    onClick={() => setSelectedId(o.id)}
+                    tabIndex={0}
+                    onClick={() => setSelected(o)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") setSelected(o);
+                    }}
                   >
                     <td className="strong">#{o.number}</td>
                     <td>
@@ -202,10 +284,10 @@ export function OrdersPanel({
             key={selected.id}
             order={selected}
             locale={locale}
-            toast={toast}
-            onClose={() => setSelectedId("")}
+            onClose={() => setSelected(null)}
             onChanged={() => {
               void load();
+              void mechanics.load();
               onChanged();
             }}
           />
@@ -214,147 +296,30 @@ export function OrdersPanel({
       {creating && (
         <NewOrderModal
           locale={locale}
-          onClose={() => setCreating(false)}
+          onClose={() => {
+            setCreating(false);
+            void mechanics.load();
+          }}
           onCreated={(order) => {
             setCreating(false);
-            setSelectedId(order.id);
+            setSelected(order);
             void load();
+            void mechanics.load();
             onChanged();
           }}
         />
       )}
-    </>
-  );
-}
-
-function NewOrderModal({
-  locale,
-  onClose,
-  onCreated,
-}: {
-  locale: Locale;
-  onClose: () => void;
-  onCreated: (o: Order) => void;
-}) {
-  const [vehicles, setVehicles] = useState<VehicleRef[]>([]);
-  const [mechanics, setMechanics] = useState<Ref[]>([]);
-  const [bays, setBays] = useState<Ref[]>([]);
-  const [vehicleId, setVehicleId] = useState("");
-  const [mechanicId, setMechanicId] = useState("");
-  const [bayId, setBayId] = useState("");
-  const [complaint, setComplaint] = useState("");
-  const [km, setKm] = useState("");
-  const [promisedAt, setPromisedAt] = useState("");
-  const [error, setError] = useState("");
-  const [vehicleError, setVehicleError] = useState("");
-  useEffect(() => {
-    void (async () => {
-      const [v, m, b] = await Promise.all([
-        api<{ vehicles: VehicleRef[] }>("/api/vehicles"),
-        api<{ mechanics: Ref[] }>("/api/mechanics"),
-        api<{ bays: Ref[] }>("/api/bays"),
-      ]);
-      setVehicles(v.vehicles);
-      setMechanics(m.mechanics);
-      setBays(b.bays);
-    })().catch((e: Error) => setError(e.message));
-  }, []);
-  async function submit() {
-    if (!vehicleId) {
-      setVehicleError(t(locale, "chooseVehicle"));
-      return;
-    }
-    try {
-      const data = await post<{ order: Order }>("/api/orders", {
-        vehicleId,
-        mechanicId: mechanicId || null,
-        bayId: bayId || null,
-        complaint,
-        km: Number(km) || 0,
-        promisedAt: promisedAt ? new Date(promisedAt).toISOString() : "",
-        scheduledAt: "",
-      });
-      onCreated(data.order);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
-    }
-  }
-  return (
-    <Modal title={t(locale, "newOrder")} onClose={onClose}>
-      {error && <div className="error-box">{error}</div>}
-      <div className="form-grid">
-        <div className="full">
-          <Field label={t(locale, "vehicle")} error={vehicleError}>
-            <Select
-              ariaLabel={t(locale, "vehicle")}
-              value={vehicleId}
-              invalid={Boolean(vehicleError)}
-              onChange={(v) => {
-                setVehicleId(v);
-                setVehicleError("");
-              }}
-              options={[
-                { value: "", label: t(locale, "chooseVehicle") },
-                ...vehicles.map((v) => ({
-                  value: v.id,
-                  label: `${plateFmt(v.plate)} · ${v.brand} ${v.model} · ${v.customerName}`,
-                })),
-              ]}
-            />
-          </Field>
-        </div>
-        <Field label={t(locale, "mechanic")}>
-          <Select
-            ariaLabel={t(locale, "mechanic")}
-            value={mechanicId}
-            onChange={setMechanicId}
-            options={[
-              { value: "", label: t(locale, "none") },
-              ...mechanics.map((m) => ({ value: m.id, label: m.name })),
-            ]}
-          />
-        </Field>
-        <Field label={t(locale, "bay")}>
-          <Select
-            ariaLabel={t(locale, "bay")}
-            value={bayId}
-            onChange={setBayId}
-            options={[
-              { value: "", label: t(locale, "none") },
-              ...bays.map((b) => ({ value: b.id, label: b.name })),
-            ]}
-          />
-        </Field>
-        <Field label={t(locale, "km")}>
-          <input
-            inputMode="numeric"
-            value={km}
-            onChange={(e) => setKm(e.target.value)}
-          />
-        </Field>
-        <DateTimeField
-          label={t(locale, "promised")}
-          value={promisedAt}
-          onChange={setPromisedAt}
+      {addingMechanic && (
+        <MechanicModal
           locale={locale}
+          mechanic={null}
+          onClose={() => setAddingMechanic(false)}
+          onDone={() => {
+            setAddingMechanic(false);
+            void mechanics.load();
+          }}
         />
-        <div className="full">
-          <Field label={t(locale, "complaint")}>
-            <textarea
-              value={complaint}
-              onChange={(e) => setComplaint(e.target.value)}
-            />
-          </Field>
-        </div>
-      </div>
-      <div className="modal-foot">
-        <button type="button" className="btn" onClick={onClose}>
-          {t(locale, "cancel")}
-        </button>
-        <SubmitButton onSubmit={submit}>
-          {t(locale, "createOrder")}
-        </SubmitButton>
-      </div>
-    </Modal>
+      )}
+    </>
   );
 }

@@ -8,6 +8,9 @@ import {
 import { Check, ChevronDown, Gauge } from "lucide-react";
 import type { Locale } from "./api";
 import { statusKey, t } from "./i18n";
+import { useLocale } from "./locale";
+import { useDismiss } from "./layers";
+import { fold } from "../../src/br";
 
 export function StateChevron({
   open,
@@ -24,11 +27,14 @@ export function StateChevron({
       aria-hidden="true"
       style={{
         transform: open ? "rotate(180deg)" : undefined,
-        transition: "transform 160ms ease",
+        transition: "transform 160ms var(--ease-gauge)",
       }}
     />
   );
 }
+
+export { Modal, ConfirmDialog } from "./modal";
+export { DateTimeField } from "./datetime-field";
 
 export function Logo({ size = 22 }: { size?: number }) {
   const box = size + 10;
@@ -97,17 +103,19 @@ export function Field({
 export function SubmitButton({
   onSubmit,
   style,
+  className = "btn primary",
   children,
 }: {
   onSubmit: () => void | Promise<void>;
   style?: CSSProperties;
+  className?: string;
   children: ReactNode;
 }) {
   const [busy, setBusy] = useState(false);
   return (
     <button
       type="button"
-      className="btn primary"
+      className={className}
       style={style}
       disabled={busy}
       aria-busy={busy}
@@ -163,6 +171,7 @@ export function Select({
   ariaLabel,
   disabled = false,
   invalid = false,
+  action,
 }: {
   value: string;
   options: Option[];
@@ -170,18 +179,18 @@ export function Select({
   ariaLabel: string;
   disabled?: boolean;
   invalid?: boolean;
+  /** Saída para lista sem cadastro: aparece no fim do menu. */
+  action?: { note: string; label: string; onSelect: () => void };
 }) {
+  const locale = useLocale();
   const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const close = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node))
-        setOpen(false);
-    };
-    document.addEventListener("mousedown", close);
-    return () => document.removeEventListener("mousedown", close);
-  }, []);
+  const [filter, setFilter] = useState("");
+  const ref = useDismiss<HTMLDivElement>(open, () => setOpen(false));
   const current = options.find((o) => o.value === value);
+  const searchable = options.length > 8;
+  const shown = searchable
+    ? options.filter((o) => fold(o.label).includes(fold(filter)))
+    : options;
   return (
     <div className="select" ref={ref}>
       <button
@@ -192,14 +201,27 @@ export function Select({
         aria-expanded={open}
         aria-invalid={invalid || undefined}
         disabled={disabled}
-        onClick={() => setOpen(!open)}
+        onClick={() => {
+          setFilter("");
+          setOpen(!open);
+        }}
       >
-        <span>{current?.label ?? value}</span>
+        <span>{current?.label ?? "—"}</span>
         <StateChevron open={open} />
       </button>
       {open && (
         <div className="select-menu" role="listbox">
-          {options.map((o) => (
+          {searchable && (
+            <input
+              className="select-filter"
+              value={filter}
+              placeholder={t(locale, "search")}
+              aria-label={t(locale, "search")}
+              onChange={(e) => setFilter(e.target.value)}
+              autoFocus
+            />
+          )}
+          {shown.map((o) => (
             <button
               type="button"
               key={o.value}
@@ -214,6 +236,25 @@ export function Select({
               {o.label}
             </button>
           ))}
+          {shown.length === 0 && (
+            <p className="muted select-none">{t(locale, "noResults")}</p>
+          )}
+          {action && (
+            <div className="select-action">
+              <p className="muted select-none">{action.note}</p>
+              <button
+                type="button"
+                className="btn small"
+                onClick={() => {
+                  setOpen(false);
+                  ref.current?.querySelector("button")?.focus();
+                  action.onSelect();
+                }}
+              >
+                {action.label}
+              </button>
+            </div>
+          )}
         </div>
       )}
     </div>
@@ -236,15 +277,7 @@ export function Menu({
   triggerLabel?: string;
 }) {
   const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const close = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node))
-        setOpen(false);
-    };
-    document.addEventListener("mousedown", close);
-    return () => document.removeEventListener("mousedown", close);
-  }, []);
+  const ref = useDismiss<HTMLDivElement>(open, () => setOpen(false));
   if (items.length === 0) return null;
   return (
     <div className="menu" ref={ref}>
@@ -285,6 +318,8 @@ export function Menu({
               className={item.danger ? "sel-opt danger" : "sel-opt"}
               onClick={() => {
                 setOpen(false);
+                // O foco volta ao gatilho para a janela aberta saber para onde devolver.
+                ref.current?.querySelector("button")?.focus();
                 item.onSelect();
               }}
             >
@@ -293,50 +328,6 @@ export function Menu({
           ))}
         </div>
       )}
-    </div>
-  );
-}
-
-export function Modal({
-  title,
-  onClose,
-  children,
-  wide,
-}: {
-  title: string;
-  onClose: () => void;
-  children: ReactNode;
-  wide?: boolean;
-}) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
-  return (
-    <div className="modal-back" role="presentation" onMouseDown={onClose}>
-      <div
-        className={wide ? "modal wide" : "modal"}
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        onMouseDown={(e) => e.stopPropagation()}
-      >
-        <div className="modal-head">
-          <h2>{title}</h2>
-          <button
-            type="button"
-            className="icon-btn"
-            aria-label="Fechar"
-            onClick={onClose}
-          >
-            ×
-          </button>
-        </div>
-        {children}
-      </div>
     </div>
   );
 }
@@ -416,217 +407,5 @@ export function Thumb({ src, alt }: { src: string; alt: string }) {
     <span className="thumb empty" aria-hidden="true">
       <Logo size={16} />
     </span>
-  );
-}
-
-/** Calendário próprio: valor ISO local "YYYY-MM-DDTHH:mm" ou vazio. */
-export function DateTimeField({
-  label,
-  value,
-  onChange,
-  locale,
-}: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  locale: Locale;
-}) {
-  const [open, setOpen] = useState(false);
-  const initial = value ? new Date(value) : new Date();
-  const [cursor, setCursor] = useState(
-    new Date(initial.getFullYear(), initial.getMonth(), 1),
-  );
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const close = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node))
-        setOpen(false);
-    };
-    document.addEventListener("mousedown", close);
-    return () => document.removeEventListener("mousedown", close);
-  }, []);
-  const selected = value ? new Date(value) : null;
-  const time = selected
-    ? `${String(selected.getHours()).padStart(2, "0")}:${String(selected.getMinutes()).padStart(2, "0")}`
-    : "09:00";
-  const times: Option[] = [];
-  for (let h = 7; h <= 19; h++)
-    for (const m of [0, 30])
-      times.push({
-        value: `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`,
-        label: `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`,
-      });
-  const firstDay = new Date(
-    cursor.getFullYear(),
-    cursor.getMonth(),
-    1,
-  ).getDay();
-  const daysInMonth = new Date(
-    cursor.getFullYear(),
-    cursor.getMonth() + 1,
-    0,
-  ).getDate();
-  const cells: (number | null)[] = [
-    ...Array.from({ length: firstDay }, () => null),
-    ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
-  ];
-  function pickDay(day: number, timeValue: string) {
-    const [h, m] = timeValue.split(":").map(Number);
-    const d = new Date(cursor.getFullYear(), cursor.getMonth(), day, h, m);
-    const pad = (n: number) => String(n).padStart(2, "0");
-    onChange(
-      `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`,
-    );
-  }
-  const monthName = cursor.toLocaleDateString(
-    locale === "pt-BR" ? "pt-BR" : locale,
-    {
-      month: "long",
-      year: "numeric",
-    },
-  );
-  return (
-    <div className="field" ref={ref}>
-      <span>{label}</span>
-      <div className="datetime">
-        <button
-          type="button"
-          className="select-btn"
-          aria-label={label}
-          aria-expanded={open}
-          onClick={() => setOpen(!open)}
-        >
-          <span>
-            {selected
-              ? selected.toLocaleString(locale === "pt-BR" ? "pt-BR" : locale, {
-                  day: "2-digit",
-                  month: "2-digit",
-                  year: "numeric",
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })
-              : "—"}
-          </span>
-          <StateChevron open={open} />
-        </button>
-        {open && (
-          <div className="calendar">
-            <div className="cal-head">
-              <button
-                type="button"
-                className="icon-btn"
-                aria-label="Mês anterior"
-                onClick={() =>
-                  setCursor(
-                    new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1),
-                  )
-                }
-              >
-                ‹
-              </button>
-              <strong>{monthName}</strong>
-              <button
-                type="button"
-                className="icon-btn"
-                aria-label="Próximo mês"
-                onClick={() =>
-                  setCursor(
-                    new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1),
-                  )
-                }
-              >
-                ›
-              </button>
-            </div>
-            <div className="cal-grid">
-              {cells.map((day, i) =>
-                day === null ? (
-                  <span key={`e${i}`} />
-                ) : (
-                  <button
-                    type="button"
-                    key={day}
-                    className={
-                      selected &&
-                      selected.getDate() === day &&
-                      selected.getMonth() === cursor.getMonth() &&
-                      selected.getFullYear() === cursor.getFullYear()
-                        ? "cal-day active"
-                        : "cal-day"
-                    }
-                    onClick={() => pickDay(day, time)}
-                  >
-                    {day}
-                  </button>
-                ),
-              )}
-            </div>
-            <div className="cal-foot">
-              <span>{t(locale, "time")}</span>
-              <Select
-                ariaLabel={t(locale, "time")}
-                value={time}
-                options={times}
-                onChange={(v) =>
-                  pickDay(selected?.getDate() ?? new Date().getDate(), v)
-                }
-              />
-              <button
-                type="button"
-                className="btn ghost"
-                onClick={() => {
-                  onChange("");
-                  setOpen(false);
-                }}
-              >
-                {t(locale, "remove")}
-              </button>
-              <button
-                type="button"
-                className="btn"
-                onClick={() => setOpen(false)}
-              >
-                {t(locale, "close")}
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-export interface ToastAction {
-  label: string;
-  onSelect: () => void;
-}
-export type ToastFn = (message: string, action?: ToastAction) => void;
-
-export function Toast({
-  message,
-  action,
-  onDismiss,
-}: {
-  message: string;
-  action?: ToastAction;
-  onDismiss?: () => void;
-}) {
-  if (!message) return null;
-  return (
-    <div className="toast" role="status">
-      <span>{message}</span>
-      {action && (
-        <button
-          type="button"
-          className="toast-action"
-          onClick={() => {
-            action.onSelect();
-            onDismiss?.();
-          }}
-        >
-          {action.label}
-        </button>
-      )}
-    </div>
   );
 }

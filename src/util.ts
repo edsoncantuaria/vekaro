@@ -10,6 +10,8 @@ export class HttpError extends Error {
   constructor(
     public status: number,
     message: string,
+    /** Chave do texto na interface, para a mensagem sair no idioma do usuário. */
+    public code?: string,
   ) {
     super(message);
   }

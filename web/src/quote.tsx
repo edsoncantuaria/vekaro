@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
-import { api, money, plateFmt, post, type Locale } from "./api";
+import { useCallback, useEffect, useState } from "react";
+import { api, errorText, money, plateFmt, post, type Locale } from "./api";
 import { t } from "./i18n";
 import { Field, Logo, StatusChip } from "./components";
+import { LoadError, PhoneLink } from "./parts-ui";
+import { maskPhone } from "./masks";
 
 interface PublicQuote {
   company: { name: string; logo: string; phone: string; address: string };
@@ -40,15 +42,25 @@ export function QuotePage({
   const [error, setError] = useState("");
   const [name, setName] = useState("");
   const [done, setDone] = useState("");
-  useEffect(() => {
+  const [busy, setBusy] = useState(false);
+  const load = useCallback(() => {
+    setError("");
     void api<PublicQuote>(`/api/public/quote/${encodeURIComponent(tokenValue)}`)
       .then((d) => {
         setData(d);
         setName(d.order.customerName);
       })
-      .catch((e: Error) => setError(e.message));
+      .catch((e: unknown) => setError(errorText(e)));
   }, [tokenValue]);
+  useEffect(load, [load]);
   async function decide(decision: string) {
+    if (busy) return;
+    if (name.trim().length < 2) {
+      setError(t(locale, "nameRequired"));
+      return;
+    }
+    setBusy(true);
+    setError("");
     try {
       await post(
         `/api/public/quote/${encodeURIComponent(tokenValue)}/decision`,
@@ -63,7 +75,9 @@ export function QuotePage({
           : t(locale, "quoteRejected"),
       );
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(errorText(e));
+    } finally {
+      setBusy(false);
     }
   }
   return (
@@ -73,7 +87,12 @@ export function QuotePage({
           <Logo />
           Vekaro
         </div>
-        {error && <div className="error-box">{error}</div>}
+        {error && !data && <LoadError message={error} onRetry={load} />}
+        {error && data && (
+          <div className="error-box" role="alert">
+            {error}
+          </div>
+        )}
         {!data && !error && <p>{t(locale, "loading")}</p>}
         {data && (
           <>
@@ -173,6 +192,7 @@ export function QuotePage({
                   <button
                     type="button"
                     className="btn primary"
+                    disabled={busy}
                     onClick={() => void decide("approved")}
                   >
                     {t(locale, "approveQuote")}
@@ -180,6 +200,7 @@ export function QuotePage({
                   <button
                     type="button"
                     className="btn danger"
+                    disabled={busy}
                     onClick={() => void decide("rejected")}
                   >
                     {t(locale, "rejectQuote")}
@@ -189,9 +210,11 @@ export function QuotePage({
             )}
             {(data.company.phone || data.company.address) && (
               <p className="muted" style={{ marginTop: 18 }}>
-                {[data.company.phone, data.company.address]
-                  .filter(Boolean)
-                  .join(" · ")}
+                {data.company.phone && (
+                  <PhoneLink phone={maskPhone(data.company.phone)} />
+                )}
+                {data.company.phone && data.company.address ? " · " : ""}
+                {data.company.address}
               </p>
             )}
           </>

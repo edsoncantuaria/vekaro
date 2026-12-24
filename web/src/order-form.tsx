@@ -1,77 +1,103 @@
-import type { Locale } from "./api";
+import { useState } from "react";
+import {
+  centsFromInput,
+  errorText,
+  inputFromCents,
+  put,
+  type Locale,
+  type Order,
+} from "./api";
 import { t } from "./i18n";
-import { DateTimeField, Field, Select } from "./components";
-import type { Ref } from "./panels-orders";
+import { DateTimeField, Field, Modal, SubmitButton } from "./components";
+import { MaskedInput } from "./masked-input";
+import { maskMoney, maskThousands, toInteger } from "./masks";
+import { inputFromIso, isoFromInput } from "./dates";
+import { ShopRefFields } from "./shop-ref-fields";
 
-export interface OrderFormState {
-  mechanicId: string;
-  bayId: string;
-  complaint: string;
-  diagnosis: string;
-  km: string;
-  discount: string;
-  promisedAt: string;
-}
-
-export function OrderForm({
-  form,
-  setForm,
-  mechanics,
-  bays,
+/** O formulário nasce da ordem atual a cada abertura: nada de valor velho salvo por cima. */
+export function EditOrderModal({
+  order,
   locale,
-  onSave,
+  onClose,
+  onSaved,
 }: {
-  form: OrderFormState;
-  setForm: (f: OrderFormState) => void;
-  mechanics: Ref[];
-  bays: Ref[];
+  order: Order;
   locale: Locale;
-  onSave: () => void;
+  onClose: () => void;
+  onSaved: () => void;
 }) {
+  const [form, setForm] = useState(() => ({
+    mechanicId: order.mechanicId ?? "",
+    bayId: order.bayId ?? "",
+    complaint: order.complaint,
+    diagnosis: order.diagnosis,
+    km: maskThousands(String(order.km || "")),
+    discount: order.discountCents ? inputFromCents(order.discountCents) : "",
+    promisedAt: inputFromIso(order.promisedAt),
+  }));
+  const [error, setError] = useState("");
+  const set = (patch: Partial<typeof form>) =>
+    setForm((current) => ({ ...current, ...patch }));
+  const discountTooHigh = centsFromInput(form.discount) > order.subtotalCents;
+
+  async function submit() {
+    try {
+      await put(`/api/orders/${order.id}`, {
+        mechanicId: form.mechanicId || null,
+        bayId: form.bayId || null,
+        complaint: form.complaint,
+        diagnosis: form.diagnosis,
+        km: toInteger(form.km),
+        discountCents: centsFromInput(form.discount),
+        promisedAt: isoFromInput(form.promisedAt),
+        scheduledAt: order.scheduledAt,
+      });
+      onSaved();
+    } catch (e) {
+      setError(errorText(e));
+    }
+  }
   return (
-    <div>
+    <Modal title={t(locale, "editOrder")} onClose={onClose}>
+      {error && (
+        <div className="error-box" role="alert">
+          {error}
+        </div>
+      )}
       <div className="form-grid">
-        <Field label={t(locale, "mechanic")}>
-          <Select
-            ariaLabel={t(locale, "mechanic")}
-            value={form.mechanicId}
-            onChange={(v) => setForm({ ...form, mechanicId: v })}
-            options={[
-              { value: "", label: t(locale, "none") },
-              ...mechanics.map((m) => ({ value: m.id, label: m.name })),
-            ]}
-          />
-        </Field>
-        <Field label={t(locale, "bay")}>
-          <Select
-            ariaLabel={t(locale, "bay")}
-            value={form.bayId}
-            onChange={(v) => setForm({ ...form, bayId: v })}
-            options={[
-              { value: "", label: t(locale, "none") },
-              ...bays.map((b) => ({ value: b.id, label: b.name })),
-            ]}
-          />
-        </Field>
+        <ShopRefFields
+          locale={locale}
+          mechanicId={form.mechanicId}
+          bayId={form.bayId}
+          onMechanic={(mechanicId) => set({ mechanicId })}
+          onBay={(bayId) => set({ bayId })}
+          keepMechanicId={order.mechanicId}
+        />
         <Field label={t(locale, "km")}>
-          <input
+          <MaskedInput
             inputMode="numeric"
             value={form.km}
-            onChange={(e) => setForm({ ...form, km: e.target.value })}
+            mask={maskThousands}
+            onChange={(km) => set({ km })}
           />
         </Field>
-        <Field label={`${t(locale, "discount")} (R$)`}>
-          <input
-            inputMode="decimal"
+        <Field
+          label={`${t(locale, "discount")} (R$)`}
+          error={discountTooHigh ? t(locale, "discountTooHigh") : ""}
+        >
+          <MaskedInput
+            inputMode="numeric"
             value={form.discount}
-            onChange={(e) => setForm({ ...form, discount: e.target.value })}
+            mask={maskMoney}
+            aria-invalid={discountTooHigh || undefined}
+            onChange={(discount) => set({ discount })}
           />
         </Field>
         <div className="full">
           <DateTimeField
             label={t(locale, "promised")}
             value={form.promisedAt}
-            onChange={(v) => setForm({ ...form, promisedAt: v })}
+            onChange={(promisedAt) => set({ promisedAt })}
             locale={locale}
           />
         </div>
@@ -79,7 +105,8 @@ export function OrderForm({
           <Field label={t(locale, "complaint")}>
             <textarea
               value={form.complaint}
-              onChange={(e) => setForm({ ...form, complaint: e.target.value })}
+              maxLength={1000}
+              onChange={(e) => set({ complaint: e.target.value })}
             />
           </Field>
         </div>
@@ -87,19 +114,18 @@ export function OrderForm({
           <Field label={t(locale, "diagnosis")}>
             <textarea
               value={form.diagnosis}
-              onChange={(e) => setForm({ ...form, diagnosis: e.target.value })}
+              maxLength={2000}
+              onChange={(e) => set({ diagnosis: e.target.value })}
             />
           </Field>
         </div>
       </div>
-      <button
-        type="button"
-        className="btn"
-        style={{ marginTop: 12 }}
-        onClick={onSave}
-      >
-        {t(locale, "saveOrder")}
-      </button>
-    </div>
+      <div className="modal-foot">
+        <button type="button" className="btn" onClick={onClose}>
+          {t(locale, "cancel")}
+        </button>
+        <SubmitButton onSubmit={submit}>{t(locale, "saveOrder")}</SubmitButton>
+      </div>
+    </Modal>
   );
 }

@@ -1,12 +1,14 @@
 import type { Hono } from "hono";
 import { z } from "zod";
-import { canTransition } from "./domain.js";
+import { RECEIVABLE_STATUSES, canTransition } from "./domain.js";
+import { matchesCode, matchesText } from "./br.js";
 import { appSecret, body, requireSession, type AppDeps } from "./context.js";
 import { CHARGE_COLS, type ChargeRow } from "./payments.js";
 import { planOf } from "./routes-shop.js";
 import {
   ORDER_COLS,
   ORDER_JOIN,
+  assertShopRefs,
   orderHelpers,
   type OrderRow,
 } from "./orders-shared.js";
@@ -56,20 +58,41 @@ export function registerOrderRoutes(app: Hono, deps: AppDeps) {
   app.get("/api/orders", (c) => {
     const s = requireSession(deps, c);
     const status = c.req.query("status") ?? "";
-    const q = `%${(c.req.query("q") ?? "").trim().toUpperCase()}%`;
-    const rows = db.all<OrderRow>(
-      `SELECT ${ORDER_COLS} ${ORDER_JOIN}
-       WHERE o.company_id = ? AND (? = '' OR o.status = ?)
-       AND (v.plate LIKE ? OR UPPER(cu.name) LIKE ? OR CAST(o.number AS TEXT) LIKE ?)
-       ORDER BY o.number DESC LIMIT 300`,
-      s.company.id,
-      status,
-      status,
-      q,
-      q,
-      q,
-    );
-    return c.json({ orders: rows.map(decorate) });
+    const mechanicId = c.req.query("mechanicId") ?? "";
+    const from = c.req.query("from") ?? "";
+    const onlyOpenBalance = c.req.query("balance") === "1";
+    const q = (c.req.query("q") ?? "").trim().replace(/^#/, "");
+    const rows = db
+      .all<OrderRow>(
+        `SELECT ${ORDER_COLS} ${ORDER_JOIN}
+         WHERE o.company_id = ? AND (? = '' OR o.status = ?)
+         AND (? = '' OR o.mechanic_id = ?) AND o.created_at >= ?
+         ORDER BY o.number DESC`,
+        s.company.id,
+        status,
+        status,
+        mechanicId,
+        mechanicId,
+        from,
+      )
+      .filter(
+        (o) =>
+          matchesText(q, [
+            o.plate ?? "",
+            o.customerName ?? "",
+            String(o.number),
+          ]) ||
+          matchesCode(q, o.plate ?? "") ||
+          matchesCode(q, o.customerPhone ?? ""),
+      );
+    const orders = onlyOpenBalance
+      ? rows
+          .filter((o) => RECEIVABLE_STATUSES.includes(o.status))
+          .map(decorate)
+          .filter((o) => o.balanceCents > 0)
+          .slice(0, 300)
+      : rows.slice(0, 300).map(decorate);
+    return c.json({ orders });
   });
 
   app.post("/api/orders", async (c) => {
@@ -93,6 +116,7 @@ export function registerOrderRoutes(app: Hono, deps: AppDeps) {
       )
     )
       throw new HttpError(400, "Escolha um veículo da oficina.");
+    assertShopRefs(db, s.company.id, d);
     const plan = planOf(s.company.plan);
     const monthStart = new Date();
     monthStart.setUTCDate(1);
@@ -164,6 +188,7 @@ export function registerOrderRoutes(app: Hono, deps: AppDeps) {
         promisedAt: z.string().max(40).default(""),
       })
       .parse(await body(c));
+    assertShopRefs(db, s.company.id, d);
     db.run(
       `UPDATE orders SET mechanic_id = ?, bay_id = ?, complaint = ?, diagnosis = ?, km = ?,
        discount_cents = ?, scheduled_at = ?, promised_at = ? WHERE id = ?`,
@@ -231,6 +256,11 @@ export function registerOrderRoutes(app: Hono, deps: AppDeps) {
   app.delete("/api/orders/:id/items/:itemId", (c) => {
     const s = requireSession(deps, c);
     const order = getOrder(s.company.id, c.req.param("id"));
+    if (["delivered", "cancelled"].includes(order.status))
+      throw new HttpError(
+        409,
+        "Ordem já fechada; itens não podem ser alterados.",
+      );
     const item = itemsOf(order.id).find((i) => i.id === c.req.param("itemId"));
     if (!item) throw new HttpError(404, "Item não encontrado na ordem.");
     db.tx(() => {
@@ -287,6 +317,18 @@ export function registerOrderRoutes(app: Hono, deps: AppDeps) {
       );
     if (!["quote", "awaiting_approval", "rejected"].includes(order.status))
       throw new HttpError(409, "Essa ordem já saiu da fase de orçamento.");
+    // Recusa antes de gravar: e-mail impossível não pode deixar a ordem pela metade.
+    if (d.sendEmail && !order.customerEmail)
+      throw new HttpError(
+        400,
+        "Cliente sem e-mail cadastrado; copie o link e envie manualmente.",
+      );
+    if (d.sendEmail && !deps.mailer.configured)
+      throw new HttpError(
+        503,
+        "E-mail (SMTP) não configurado. Configure SMTP_HOST e SMTP_FROM, ou gere o link sem e-mail.",
+        "errNoSmtp",
+      );
     const expires = Date.now() + 7 * 24 * 3600 * 1000;
     const payload = `${order.id}.${expires}.${token("q")}`;
     const signed = `${Buffer.from(payload).toString("base64url")}.${signHmacHex(payload, appSecret(deps))}`;
@@ -298,12 +340,7 @@ export function registerOrderRoutes(app: Hono, deps: AppDeps) {
     );
     const url = `${deps.paymentEnv.appUrl}/orcamento/${signed}`;
     let emailSent = false;
-    if (d.sendEmail) {
-      if (!order.customerEmail)
-        throw new HttpError(
-          400,
-          "Cliente sem e-mail cadastrado; copie o link e envie manualmente.",
-        );
+    if (d.sendEmail && order.customerEmail) {
       const full = decorate(getOrder(s.company.id, order.id));
       await deps.mailer.send(
         order.customerEmail,

@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { api, money, plateFmt, type Locale } from "./api";
 import { t, type Key } from "./i18n";
 import { Logo, StatusChip } from "./components";
+import { useDismiss } from "./layers";
 import {
   DecryptedText,
   MagneticButton,
@@ -100,30 +101,13 @@ export function Landing({
   const [vehicleIdx, setVehicleIdx] = useState(0);
   const [activeBox, setActiveBox] = useState(SAMPLE_VEHICLES[0].defaultBox);
   const [tipOpen, setTipOpen] = useState(false);
-  const tipRef = useRef<HTMLDivElement>(null);
+  const tipRef = useDismiss<HTMLDivElement>(tipOpen, () => setTipOpen(false));
 
   useEffect(() => {
     void api<{ plans: Plans }>("/api/plans")
       .then((d) => setPlans(d.plans))
       .catch(() => undefined);
   }, []);
-
-  useEffect(() => {
-    if (!tipOpen) return;
-    const onDown = (e: MouseEvent) => {
-      if (tipRef.current && !tipRef.current.contains(e.target as Node))
-        setTipOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setTipOpen(false);
-    };
-    document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [tipOpen]);
 
   const currentCar = SAMPLE_VEHICLES[vehicleIdx];
   const currentBay = BOXES[activeBox];

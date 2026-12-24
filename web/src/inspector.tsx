@@ -1,65 +1,56 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   api,
-  centsFromInput,
   dateFmt,
   del,
-  inputFromCents,
+  errorText,
   money,
   plateFmt,
   post,
-  put,
   type Charge,
   type Locale,
   type Order,
+  type OrderItem,
 } from "./api";
 import { t } from "./i18n";
 import {
+  ConfirmDialog,
   Menu,
-  Modal,
   StatusChip,
   Thumb,
   type MenuItem,
-  type ToastFn,
 } from "./components";
-import type { Ref } from "./panels-orders";
-import {
-  AddItemModal,
-  ChargeModal,
-  PaymentModal,
-  QuoteModal,
-} from "./order-modals";
+import { AddItemModal } from "./add-item-modal";
+import { ChargeModal, PaymentModal, QuoteModal } from "./order-modals";
 import { ReceiptModal } from "./receipt";
-import { OrderForm } from "./order-form";
+import { EditOrderModal } from "./order-form";
+import { OrderCharges } from "./order-charges";
+import { OrderSheetModal } from "./order-sheet";
+import { PhoneLink } from "./parts-ui";
+import { useEscapeLayer } from "./layers";
+import { useToast } from "./feedback";
 
 export function Inspector({
   order: initial,
   locale,
-  toast,
   onClose,
   onChanged,
 }: {
   order: Order;
   locale: Locale;
-  toast: ToastFn;
   onClose: () => void;
   onChanged: () => void;
 }) {
+  const toast = useToast();
   const [order, setOrder] = useState(initial);
   const [charges, setCharges] = useState<Charge[]>([]);
   const [modal, setModal] = useState<string>("");
+  const [removing, setRemoving] = useState<OrderItem | null>(null);
+  const [confirmingPix, setConfirmingPix] = useState<Charge | null>(null);
   const [error, setError] = useState("");
-  const [mechanics, setMechanics] = useState<Ref[]>([]);
-  const [bays, setBays] = useState<Ref[]>([]);
-  const [form, setForm] = useState({
-    mechanicId: initial.mechanicId ?? "",
-    bayId: initial.bayId ?? "",
-    complaint: initial.complaint,
-    diagnosis: initial.diagnosis,
-    km: String(initial.km || ""),
-    discount: inputFromCents(initial.discountCents),
-    promisedAt: initial.promisedAt ? initial.promisedAt.slice(0, 16) : "",
-  });
+  const [busy, setBusy] = useState(false);
+  const running = useRef(false);
+  useEscapeLayer(true, onClose);
 
   const reload = useCallback(async () => {
     const data = await api<{ order: Order; charges: Charge[] }>(
@@ -69,30 +60,37 @@ export function Inspector({
     setCharges(data.charges);
   }, [initial.id]);
   useEffect(() => {
-    void reload().catch((e: Error) => setError(e.message));
-    void Promise.all([
-      api<{ mechanics: Ref[] }>("/api/mechanics"),
-      api<{ bays: Ref[] }>("/api/bays"),
-    ])
-      .then(([m, b]) => {
-        setMechanics(m.mechanics);
-        setBays(b.bays);
-      })
-      .catch(() => undefined);
+    void reload().catch((e: unknown) => setError(errorText(e)));
   }, [reload]);
 
-  async function act(fn: () => Promise<unknown>) {
+  /** Atualiza a ordem depois de uma mudança, sem aceitar clique duplo. */
+  async function act(fn: () => Promise<unknown>, done: string) {
+    if (running.current) return;
+    running.current = true;
+    setBusy(true);
     try {
       setError("");
       await fn();
+      if (done) toast.success(done);
       await reload();
       onChanged();
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(errorText(e));
+      toast.error(errorText(e));
+    } finally {
+      running.current = false;
+      setBusy(false);
     }
   }
+  const refresh = (done: string) => {
+    setModal("");
+    void act(async () => undefined, done);
+  };
   const setStatus = (status: string) =>
-    act(() => post(`/api/orders/${order.id}/status`, { status }));
+    act(
+      () => post(`/api/orders/${order.id}/status`, { status }),
+      t(locale, "statusUpdated"),
+    );
 
   const editable = !["delivered", "cancelled"].includes(order.status);
   const quoteStage = ["quote", "awaiting_approval", "rejected"].includes(
@@ -144,6 +142,10 @@ export function Inspector({
           },
         ]
       : []),
+    {
+      label: t(locale, "printOrder"),
+      onSelect: () => setModal("sheet"),
+    },
     ...(editable
       ? [
           {
@@ -165,7 +167,12 @@ export function Inspector({
           </h2>
           <div className="muted">
             {order.brand} {order.model} · {order.customerName}
-            {order.customerPhone ? ` · ${order.customerPhone}` : ""}
+            {order.customerPhone && (
+              <>
+                {" · "}
+                <PhoneLink phone={order.customerPhone} />
+              </>
+            )}
           </div>
           <div style={{ marginTop: 6 }}>
             <StatusChip status={order.status} locale={locale} stamp />
@@ -186,7 +193,13 @@ export function Inspector({
           {next && (
             <>
               <span className="next-step-label">{t(locale, "nextStep")}</span>
-              <button type="button" className="btn primary" onClick={next.run}>
+              <button
+                type="button"
+                className="btn primary"
+                disabled={busy}
+                aria-busy={busy}
+                onClick={next.run}
+              >
                 {next.label}
               </button>
             </>
@@ -202,7 +215,11 @@ export function Inspector({
             </button>
           )}
         </div>
-        {error && <div className="error-box">{error}</div>}
+        {error && (
+          <div className="error-box" role="alert">
+            {error}
+          </div>
+        )}
         <>
           {order.decidedBy && (
             <div className="notice-box">
@@ -246,7 +263,8 @@ export function Inspector({
                       {item.kind === "labor"
                         ? t(locale, "labor")
                         : t(locale, "part")}{" "}
-                      · {item.qty} × {money(item.unitPriceCents, locale)}
+                      · {item.qty.toLocaleString(locale)} ×{" "}
+                      {money(item.unitPriceCents, locale)}
                     </div>
                   </div>
                   <span>
@@ -259,10 +277,7 @@ export function Inspector({
                         {
                           label: t(locale, "removeItem"),
                           danger: true,
-                          onSelect: () =>
-                            void act(() =>
-                              del(`/api/orders/${order.id}/items/${item.id}`),
-                            ),
+                          onSelect: () => setRemoving(item),
                         },
                       ]}
                     />
@@ -322,87 +337,26 @@ export function Inspector({
               </div>
             )}
 
-          {charges.length > 0 && (
-            <div>
-              <h3>{t(locale, "charges")}</h3>
-              {charges.map((charge) => (
-                <div className="item-row" key={charge.id}>
-                  <div style={{ flex: 1 }}>
-                    <div className="strong">
-                      {money(charge.amountCents, locale)}
-                    </div>
-                    <div className="cell-sub">
-                      {charge.provider}
-                      {charge.method
-                        ? ` · ${t(locale, charge.method as never)}`
-                        : ""}{" "}
-                      · {charge.installments}x ·{" "}
-                      {charge.status === "paid"
-                        ? t(locale, "paidStatus")
-                        : t(locale, "pending")}
-                    </div>
-                    {charge.pixCode && charge.status !== "paid" && (
-                      <div
-                        className="cell-sub"
-                        style={{ wordBreak: "break-all" }}
-                      >
-                        {t(locale, "pixCode")}: {charge.pixCode}
-                      </div>
-                    )}
-                  </div>
-                  {charge.checkoutUrl && charge.status !== "paid" && (
-                    <a
-                      className="btn small"
-                      href={charge.checkoutUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {t(locale, "openCheckout")}
-                    </a>
-                  )}
-                  {charge.status === "paid" && (
-                    <button
-                      type="button"
-                      className="btn small"
-                      onClick={() => setModal(`receipt:${charge.id}`)}
-                    >
-                      {t(locale, "receipt")}
-                    </button>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
+          <OrderCharges
+            charges={charges}
+            locale={locale}
+            onReceipt={(id) => setModal(`receipt:${id}`)}
+            onConfirmPix={setConfirmingPix}
+          />
         </>
       </div>
 
       {modal === "edit" && (
-        <Modal title={t(locale, "editOrder")} onClose={() => setModal("")}>
-          <OrderForm
-            form={form}
-            setForm={setForm}
-            mechanics={mechanics}
-            bays={bays}
-            locale={locale}
-            onSave={() =>
-              void act(async () => {
-                await put(`/api/orders/${order.id}`, {
-                  mechanicId: form.mechanicId || null,
-                  bayId: form.bayId || null,
-                  complaint: form.complaint,
-                  diagnosis: form.diagnosis,
-                  km: Number(form.km) || 0,
-                  discountCents: centsFromInput(form.discount),
-                  promisedAt: form.promisedAt
-                    ? new Date(form.promisedAt).toISOString()
-                    : "",
-                  scheduledAt: order.scheduledAt,
-                });
-                setModal("");
-              })
-            }
-          />
-        </Modal>
+        <EditOrderModal
+          order={order}
+          locale={locale}
+          onClose={() => {
+            setModal("");
+            // Mecânico ou box cadastrado aqui precisa chegar aos filtros.
+            onChanged();
+          }}
+          onSaved={() => refresh(t(locale, "saved"))}
+        />
       )}
       {(modal === "labor" || modal === "part") && (
         <AddItemModal
@@ -410,19 +364,15 @@ export function Inspector({
           order={order}
           locale={locale}
           onClose={() => setModal("")}
-          onDone={() => {
-            setModal("");
-            void act(async () => undefined);
-          }}
+          onDone={() => refresh(t(locale, "itemAdded"))}
         />
       )}
       {modal === "quote" && (
         <QuoteModal
           order={order}
           locale={locale}
-          toast={toast}
           onClose={() => setModal("")}
-          onDone={() => void act(async () => undefined)}
+          onDone={() => void act(async () => undefined, "")}
         />
       )}
       {modal === "payment" && (
@@ -430,10 +380,7 @@ export function Inspector({
           order={order}
           locale={locale}
           onClose={() => setModal("")}
-          onDone={() => {
-            setModal("");
-            void act(async () => undefined);
-          }}
+          onDone={() => refresh(t(locale, "paymentSaved"))}
         />
       )}
       {modal === "charge" && (
@@ -441,31 +388,56 @@ export function Inspector({
           order={order}
           locale={locale}
           onClose={() => setModal("")}
-          onDone={() => {
-            setModal("");
-            void act(async () => undefined);
-          }}
+          onDone={() => refresh(t(locale, "chargeCreated"))}
         />
       )}
       {modal === "cancel" && (
-        <Modal title={t(locale, "cancelOrder")} onClose={() => setModal("")}>
-          <p>{t(locale, "confirmDelete")}</p>
-          <div className="modal-foot">
-            <button type="button" className="btn" onClick={() => setModal("")}>
-              {t(locale, "cancel")}
-            </button>
-            <button
-              type="button"
-              className="btn primary"
-              onClick={() => {
-                setModal("");
-                void setStatus("cancelled");
-              }}
-            >
-              {t(locale, "cancelOrder")}
-            </button>
-          </div>
-        </Modal>
+        <ConfirmDialog
+          title={t(locale, "cancelOrder")}
+          text={t(locale, "confirmCancelOrder")}
+          confirmLabel={t(locale, "cancelOrder")}
+          onClose={() => setModal("")}
+          onConfirm={() => setStatus("cancelled")}
+        />
+      )}
+      {removing && (
+        <ConfirmDialog
+          title={t(locale, "removeItem")}
+          text={`${removing.description} — ${t(locale, "confirmRemoveItem")}`}
+          confirmLabel={t(locale, "removeItem")}
+          onClose={() => setRemoving(null)}
+          onConfirm={() =>
+            act(
+              () => del(`/api/orders/${order.id}/items/${removing.id}`),
+              t(locale, "itemRemoved"),
+            )
+          }
+        />
+      )}
+      {confirmingPix && (
+        <ConfirmDialog
+          title={t(locale, "confirmPix")}
+          text={`${money(confirmingPix.amountCents, locale)} — ${t(locale, "confirmPixText")}`}
+          confirmLabel={t(locale, "confirmPix")}
+          onClose={() => setConfirmingPix(null)}
+          onConfirm={() =>
+            act(
+              () =>
+                post(
+                  `/api/orders/${order.id}/charges/${confirmingPix.id}/confirm`,
+                  {},
+                ),
+              t(locale, "paymentSaved"),
+            )
+          }
+        />
+      )}
+      {modal === "sheet" && (
+        <OrderSheetModal
+          order={order}
+          locale={locale}
+          onClose={() => setModal("")}
+        />
       )}
       {modal.startsWith("receipt:") && (
         <ReceiptModal

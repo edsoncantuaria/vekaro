@@ -1,13 +1,23 @@
 import { useState } from "react";
-import { del, post, put, type Locale } from "./api";
+import type { Locale } from "./api";
 import { t } from "./i18n";
-import { Field, Modal, PhotoField, Thumb, SubmitButton } from "./components";
-import { useList, type Customer } from "./shop-shared";
+import { Thumb } from "./components";
+import { useDebounced, useList, type Customer } from "./shop-shared";
+import { maskDocument, maskPhone } from "./masks";
+import { LoadError, PhoneLink } from "./parts-ui";
+import { CustomerModal } from "./customer-modal";
 
-export function CustomersPanel({ locale }: { locale: Locale }) {
+export function CustomersPanel({
+  locale,
+  onShowVehicles,
+}: {
+  locale: Locale;
+  onShowVehicles: (customerName: string) => void;
+}) {
   const [q, setQ] = useState("");
-  const { rows, error, load } = useList<Customer>(
-    `/api/customers?q=${encodeURIComponent(q)}`,
+  const settled = useDebounced(q);
+  const { rows, error, loading, load } = useList<Customer>(
+    `/api/customers?q=${encodeURIComponent(settled)}`,
     "customers",
   );
   const [editing, setEditing] = useState<Customer | "new" | null>(null);
@@ -24,18 +34,29 @@ export function CustomersPanel({ locale }: { locale: Locale }) {
           {t(locale, "newCustomer")}
         </button>
       </div>
-      {error && <div className="error-box">{error}</div>}
+      {error && <LoadError message={error} onRetry={() => void load()} />}
       <div className="toolbar">
         <input
           className="search"
           value={q}
-          placeholder={t(locale, "search")}
+          placeholder={t(locale, "searchCustomers")}
           aria-label={t(locale, "search")}
           onChange={(e) => setQ(e.target.value)}
         />
       </div>
       <div className="panel table-wrap">
-        {rows.length === 0 ? (
+        {loading ? (
+          <div className="empty-state">{t(locale, "loading")}</div>
+        ) : rows.length === 0 && error ? (
+          <div className="empty-state">{t(locale, "loadFailed")}</div>
+        ) : rows.length === 0 && q ? (
+          <div className="empty-state">
+            <p>{t(locale, "noResults")}</p>
+            <button type="button" className="btn" onClick={() => setQ("")}>
+              {t(locale, "clearFilters")}
+            </button>
+          </div>
+        ) : rows.length === 0 ? (
           <div className="empty-state">
             <p>{t(locale, "empty")}</p>
             <button
@@ -51,9 +72,9 @@ export function CustomersPanel({ locale }: { locale: Locale }) {
             <thead>
               <tr>
                 <th>{t(locale, "customer")}</th>
-                <th>{t(locale, "document")}</th>
+                <th className="col-hide-mobile">{t(locale, "document")}</th>
                 <th>{t(locale, "phone")}</th>
-                <th>{t(locale, "email")}</th>
+                <th className="col-hide-mobile">{t(locale, "email")}</th>
                 <th />
               </tr>
             </thead>
@@ -66,10 +87,21 @@ export function CustomersPanel({ locale }: { locale: Locale }) {
                       <span className="strong">{c.name}</span>
                     </span>
                   </td>
-                  <td>{c.document || "—"}</td>
-                  <td>{c.phone || "—"}</td>
-                  <td>{c.email || "—"}</td>
+                  <td className="col-hide-mobile">
+                    {c.document ? maskDocument(c.document) : "—"}
+                  </td>
+                  <td>
+                    <PhoneLink phone={maskPhone(c.phone)} />
+                  </td>
+                  <td className="col-hide-mobile">{c.email || "—"}</td>
                   <td className="num">
+                    <button
+                      type="button"
+                      className="btn small"
+                      onClick={() => onShowVehicles(c.name)}
+                    >
+                      {t(locale, "cars")}
+                    </button>{" "}
                     <button
                       type="button"
                       className="btn small"
@@ -96,119 +128,5 @@ export function CustomersPanel({ locale }: { locale: Locale }) {
         />
       )}
     </>
-  );
-}
-
-function CustomerModal({
-  locale,
-  customer,
-  onClose,
-  onDone,
-}: {
-  locale: Locale;
-  customer: Customer | null;
-  onClose: () => void;
-  onDone: () => void;
-}) {
-  const [form, setForm] = useState({
-    name: customer?.name ?? "",
-    document: customer?.document ?? "",
-    phone: customer?.phone ?? "",
-    email: customer?.email ?? "",
-    address: customer?.address ?? "",
-    notes: customer?.notes ?? "",
-    photo: customer?.photo ?? "",
-  });
-  const [error, setError] = useState("");
-  const set = (k: string, v: string) => setForm({ ...form, [k]: v });
-  async function submit() {
-    try {
-      if (customer) await put(`/api/customers/${customer.id}`, form);
-      else await post("/api/customers", form);
-      onDone();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
-    }
-  }
-  return (
-    <Modal
-      title={customer ? t(locale, "edit") : t(locale, "newCustomer")}
-      onClose={onClose}
-    >
-      {error && <div className="error-box">{error}</div>}
-      <div className="form-grid">
-        <div className="full">
-          <Field label={t(locale, "name")}>
-            <input
-              value={form.name}
-              onChange={(e) => set("name", e.target.value)}
-            />
-          </Field>
-        </div>
-        <Field label={t(locale, "document")}>
-          <input
-            value={form.document}
-            onChange={(e) => set("document", e.target.value)}
-          />
-        </Field>
-        <Field label={t(locale, "phone")}>
-          <input
-            value={form.phone}
-            onChange={(e) => set("phone", e.target.value)}
-          />
-        </Field>
-        <div className="full">
-          <Field label={t(locale, "email")}>
-            <input
-              value={form.email}
-              onChange={(e) => set("email", e.target.value)}
-            />
-          </Field>
-        </div>
-        <div className="full">
-          <Field label={t(locale, "address")}>
-            <input
-              value={form.address}
-              onChange={(e) => set("address", e.target.value)}
-            />
-          </Field>
-        </div>
-        <div className="full">
-          <PhotoField
-            label={t(locale, "photo")}
-            value={form.photo}
-            onChange={(v) => set("photo", v)}
-            locale={locale}
-          />
-        </div>
-        <div className="full">
-          <Field label={t(locale, "notes")}>
-            <textarea
-              value={form.notes}
-              onChange={(e) => set("notes", e.target.value)}
-            />
-          </Field>
-        </div>
-      </div>
-      <div className="modal-foot">
-        {customer && (
-          <button
-            type="button"
-            className="btn ghost danger"
-            onClick={() =>
-              void del(`/api/customers/${customer.id}`)
-                .then(onDone)
-                .catch((e: Error) => setError(e.message))
-            }
-          >
-            {t(locale, "deleteWord")}
-          </button>
-        )}
-        <button type="button" className="btn" onClick={onClose}>
-          {t(locale, "cancel")}
-        </button>
-        <SubmitButton onSubmit={submit}>{t(locale, "save")}</SubmitButton>
-      </div>
-    </Modal>
   );
 }
